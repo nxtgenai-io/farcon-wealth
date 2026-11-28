@@ -91,6 +91,15 @@ const FUND_PICK = /which (fund|scheme|mf|mutual fund)|what (fund|scheme) should 
 
 const GUARANTEE = /guaranteed?|assure[ds]? (return|me)|promise[ds]? (a )?(return|me)|certain return|risk[- ]?free return|15\s*%|15 percent/i;
 
+const INVESTING = /sip|lump|retir|goal|return|mutual|invest|corpus|elss|swp|\bnav\b/i;
+
+/** Appends the statutory risk line to answers about investing, unless it is already there. */
+export function withRiskLine(text: string): string {
+  const clean = text.trim();
+  if (!clean || clean.includes('subject to market risks') || !INVESTING.test(clean)) return clean;
+  return `${clean} ${AI_RISK_LINE}`;
+}
+
 export type AiTurn = { role: 'user' | 'assistant'; content: string };
 
 export function clip(value: unknown, max = AI_MAX_INPUT): string {

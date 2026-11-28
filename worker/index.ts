@@ -5,11 +5,11 @@ import {
   AI_FALLBACK_TEXT,
   AI_MAX_INPUT,
   AI_MODEL,
-  AI_RISK_LINE,
   AI_SYSTEM_PROMPT,
   cannedReply,
   clip,
   normaliseHistory,
+  withRiskLine,
 } from '../src/content/ai/assistant.ts';
 
 interface Env {
@@ -39,14 +39,6 @@ function json(body: unknown, status = 200): Response {
 
 function fallback(status = 503): Response {
   return json({ ok: false, fallback: true, text: AI_FALLBACK_TEXT }, status);
-}
-
-const INVESTING = /sip|lump|retir|goal|return|mutual|invest|corpus|elss|swp|\bnav\b/i;
-
-function withRiskLine(text: string): string {
-  const clean = text.trim();
-  if (!clean || clean.includes('subject to market risks') || !INVESTING.test(clean)) return clean;
-  return `${clean} ${AI_RISK_LINE}`;
 }
 
 function decorateStream(stream: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {

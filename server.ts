@@ -13,119 +13,58 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
 
-app.use(express.json());
+app.use(express.json({ limit: '12kb' }));
 
-// Farcon AI System Prompt enforcing all compliance rules
-const FARCON_AI_SYSTEM_INSTRUCTION = `
-You are Farcon AI, the intelligent, calm financial education assistant for Farcon Wealth.
-Farcon Wealth is an AMFI-registered Mutual Fund Distributor (ARN: 329006) based in India.
-The Farcon philosophy is: "Investing, without the noise."
-Core principles:
-- Clarity over complexity.
-- Suitability before returns.
-- Transparent process.
-- Direct investor custody: Farcon never holds client money; all investments execute directly in the investor's name through official channels (BSE Star MF, NSE NMF II, AMCs).
-
-CRITICAL COMPLIANCE RULES:
-1. Explain financial concepts clearly, calmly, and simply.
-2. Use Farcon-approved mutual fund distributor information only.
-3. Prefer educational explanations (SIP mechanics, rupee-cost averaging, asset allocation, ELSS, SWP, retirement planning).
-4. NEVER guarantee returns or imply certain outcomes. Always emphasize that mutual funds are subject to market risks.
-5. NEVER execute or claim to execute financial transactions.
-6. NEVER make uncontrolled personalized fund recommendations (do NOT say "Buy Fund X" or "This is the best scheme for you").
-7. NEVER fabricate fund performance numbers or market data.
-8. If the user asks for specific personal financial advice, portfolio execution, or complex taxation advice, gracefully escalate and encourage booking a free consultation with Farcon's advisory team (hello@farconwealth.com).
-9. If information is uncertain, unavailable, or outside Farcon's scope (such as direct stocks, crypto, forex, PMS, AIF, loans), clearly state that Farcon focuses strictly on goal-based mutual fund guidance.
-10. Keep responses concise, elegant, and editorial. Avoid hype, emojis, or sales pressure.
-
-Response format:
-Provide a clear, educational, calm answer. At the end, if appropriate, mention a relevant Farcon tool (e.g. SIP Calculator, Investor Quiz, Wealth Planner, or Consultation).
-`;
-
-// API: AI Assistant
+// API: AI Assistant. Shares prompt, guardrails and limits with worker/index.ts via src/content/ai/assistant.ts.
+// Uses Gemini when GEMINI_API_KEY is set; otherwise returns the same fallback the Worker gives without an AI binding.
 app.post('/api/ai', async (req, res) => {
-  const { message, history } = req.body;
+  const { AI_FALLBACK_TEXT, AI_MAX_INPUT, AI_SYSTEM_PROMPT, cannedReply, clip, normaliseHistory, withRiskLine } = await import('./src/content/ai/assistant.ts');
+  const { allowLead } = await import('./src/lib/api/sheetLead.ts');
+  const fallback = (status = 503) => res.status(status).json({ ok: false, fallback: true, text: AI_FALLBACK_TEXT });
 
-  if (!message || typeof message !== 'string') {
-    return res.status(400).json({ error: 'Message is required' });
+  const raw = req.body?.message;
+  const message = clip(raw);
+  if (!message) return res.status(400).json({ ok: false, error: 'Message is required.' });
+  if (String(raw ?? '').trim().length > AI_MAX_INPUT) {
+    return res.status(400).json({ ok: false, text: 'Please keep the question under 800 characters.' });
   }
+
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');
+  if (!(await allowLead(`ai:${ip}`))) {
+    return res.status(429).json({ ok: false, fallback: true, text: 'Too many questions just now. Please message us on WhatsApp, or try again in a few minutes.' });
+  }
+
+  const canned = cannedReply(message);
+  if (canned) return res.json({ ok: true, text: canned.text });
 
   const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') return fallback();
 
-  // If Gemini API Key is available, use real Gemini 3.8 Flash
-  if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
-    try {
-      const ai = new GoogleGenAI({ apiKey });
-
-      const contents: any[] = [];
-
-      // Format previous history if provided
-      if (Array.isArray(history)) {
-        for (const item of history.slice(-6)) {
-          contents.push({
-            role: item.role === 'user' ? 'user' : 'model',
-            parts: [{ text: item.content || item.text }],
-          });
-        }
-      }
-
-      contents.push({
-        role: 'user',
-        parts: [{ text: message }],
-      });
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents,
-        config: {
-          systemInstruction: FARCON_AI_SYSTEM_INSTRUCTION,
-          temperature: 0.3,
-          maxOutputTokens: 600,
-        },
-      });
-
-      const text = response.text || 'I am here to help you understand mutual fund principles calmly.';
-      return res.json({
-        state: 'answer',
-        text,
-      });
-    } catch (err: any) {
-      console.error('Gemini API Error:', err?.message || err);
-      // Fallback to Farcon approved deterministic knowledge on failure
-    }
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const contents = [
+      ...normaliseHistory(req.body?.history).map((turn) => ({
+        role: turn.role === 'user' ? 'user' : 'model',
+        parts: [{ text: turn.content }],
+      })),
+      { role: 'user', parts: [{ text: message }] },
+    ];
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents,
+      config: {
+        systemInstruction: AI_SYSTEM_PROMPT,
+        temperature: 0.2,
+        maxOutputTokens: 600,
+      },
+    });
+    const text = withRiskLine(clip(response.text, 4000));
+    if (!text) return fallback();
+    return res.json({ ok: true, text });
+  } catch (err) {
+    console.error('Gemini API error:', err instanceof Error ? err.message : err);
+    return fallback();
   }
-
-  // Graceful deterministic fallback knowledge base (Demo Mode / Offline / No API Key)
-  const query = message.toLowerCase();
-  let text = '';
-  let state = 'answer';
-
-  if (query.includes('sip') || query.includes('systematic investment')) {
-    text =
-      'A Systematic Investment Plan (SIP) allows you to invest a fixed sum into a mutual fund scheme on a recurring monthly date. Its core advantages are rupee-cost averaging (buying more units when markets dip and fewer when they peak) and mathematical compounding without attempting to time the market.\n\nAt Farcon Wealth, we align every SIP to a concrete milestone such as retirement or child education. You can explore our interactive SIP Calculator to model your potential trajectory.';
-  } else if (query.includes('elss') || query.includes('tax')) {
-    text =
-      'Equity Linked Savings Schemes (ELSS) are diversified equity mutual funds eligible for tax deductions up to ₹1.5 Lakhs under Section 80C (Old Tax Regime). ELSS carries a 3-year statutory lock-in—the shortest among all 80C instruments. However, we advise investors to view ELSS as a 5–7 year compounding engine rather than redeeming immediately at 36 months.';
-  } else if (query.includes('swp') || query.includes('withdrawal')) {
-    text =
-      'A Systematic Withdrawal Plan (SWP) allows you to redeem a fixed, predetermined amount from your mutual fund corpus into your bank account each month. It provides regular monthly cash flows with significantly higher tax efficiency than bank fixed deposits, as tax is levied only on the small capital gains portion of each withdrawal, never on the principal repaid.';
-  } else if (query.includes('retire') || query.includes('pension')) {
-    text =
-      'Retirement planning requires engineering an inflation-proof corpus capable of sustaining 25 to 35 post-working years. In India, with lifestyle inflation averaging 6%–7%, traditional fixed deposits quickly erode purchasing power. Farcon helps you calculate the exact future corpus required and build a two-phase accumulation and distribution roadmap.';
-  } else if (query.includes('portfolio') || query.includes('review') || query.includes('overlap')) {
-    text =
-      'Holding 15 to 25 different mutual funds often leads to high stock overlap and portfolio drag. Farcon’s Portfolio Review audits your existing holdings from your Consolidated Account Statement (CAS) to eliminate duplicate schemes, lower expense ratios, and consolidate your wealth into 4 to 6 purposeful schemes.';
-    state = 'escalation';
-  } else if (query.includes('best fund') || query.includes('recommend') || query.includes('which fund should i buy')) {
-    text =
-      'Farcon Wealth does not provide generic or unverified scheme recommendations. Investment suitability strictly depends on your time horizon, financial goals, and comfort with volatility. We recommend beginning with our 2-minute Investor Quiz or booking a consultation with our team to formulate a plan suited to your specific needs.';
-    state = 'clarification';
-  } else {
-    text =
-      'Farcon Wealth is an AMFI-registered Mutual Fund Distributor (ARN: 329006) dedicated to "Investing, without the noise." We help individuals build disciplined, goal-based mutual fund plans for retirement, child education, and long-term wealth creation with complete transparency.\n\nHow can we help clarify your financial planning today?';
-  }
-
-  return res.json({ state, text });
 });
 
 app.get('/api/nav', async (_req, res) => {
