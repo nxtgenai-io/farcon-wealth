@@ -54,6 +54,53 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [assignedLeadId, setAssignedLeadId] = useState('');
 
+  // Keyboard and focus behaviour for the dialog: Escape closes, Tab stays inside,
+  // the page behind does not scroll, and focus returns to the opener on close.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const opener = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusable = () => Array.from(
+      panelRef.current?.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? [],
+    ).filter((node) => !node.hasAttribute('disabled') && node.getAttribute('tabindex') !== '-1' && node.getClientRects().length > 0);
+    const focusTimer = window.setTimeout(() => {
+      const first = panelRef.current?.querySelector<HTMLElement>('input:not([type=hidden]):not([tabindex="-1"])') ?? focusable()[0];
+      first?.focus();
+    }, 30);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setStep('basic');
+        setErrors({});
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKey);
+      opener?.focus();
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const validateStep1 = () => {
@@ -202,7 +249,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
       aria-modal="true"
       aria-labelledby="consultation-modal-title"
     >
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-[#DCE4EE] overflow-hidden">
+      <div ref={panelRef} className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-[#DCE4EE] overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4.5 border-b border-[#DCE4EE] bg-[#FAFBFC]">
           <div>
@@ -216,6 +263,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
             </p>
           </div>
           <button
+            type="button"
             onClick={handleResetAndClose}
             className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
             aria-label="Close dialog"
@@ -259,10 +307,11 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="consult-how-can-we-help-you-with-your" className="block text-xs font-medium text-slate-700 mb-1">
                   How can we help you with your financial goals? <span className="text-slate-400">(Optional)</span>
                 </label>
                 <textarea
+                  id="consult-how-can-we-help-you-with-your"
                   rows={2}
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -273,10 +322,11 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="consult-how-should-we-contact" className="block text-xs font-medium text-slate-700 mb-1">
                     How should we contact?
                   </label>
                   <select
+                  id="consult-how-should-we-contact"
                     value={formData.contactPreference}
                     onChange={(e) => setFormData({ ...formData, contactPreference: e.target.value })}
                     className="w-full px-3 py-2 text-xs rounded-md border border-slate-300 focus:border-slate-900 focus:outline-hidden bg-white"
@@ -288,14 +338,16 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="consult-email-address-optional" className="block text-xs font-medium text-slate-700 mb-1">
                     Email Address <span className="text-slate-400">(Optional)</span>
                   </label>
                   <input
+                  id="consult-email-address-optional"
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="name@domain.com"
+                    autoComplete="email"
                     className={`w-full px-3 py-2 text-xs rounded-md border ${
                       errors.email ? 'border-red-500' : 'border-slate-300 focus:border-slate-900'
                     } focus:outline-hidden`}
@@ -306,10 +358,11 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="consult-primary-goal" className="block text-xs font-medium text-slate-700 mb-1">
                     Primary Goal
                   </label>
                   <select
+                  id="consult-primary-goal"
                     value={formData.goal}
                     onChange={(e) => setFormData({ ...formData, goal: e.target.value })}
                     className="w-full px-3 py-2 text-xs rounded-md border border-slate-300 focus:border-slate-900 focus:outline-hidden bg-white"
@@ -325,10 +378,11 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="consult-investment-horizon" className="block text-xs font-medium text-slate-700 mb-1">
                     Investment Horizon
                   </label>
                   <select
+                  id="consult-investment-horizon"
                     value={formData.investmentHorizon}
                     onChange={(e) => setFormData({ ...formData, investmentHorizon: e.target.value })}
                     className="w-full px-3 py-2 text-xs rounded-md border border-slate-300 focus:border-slate-900 focus:outline-hidden bg-white"
@@ -379,14 +433,17 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="consult-full-name" className="block text-xs font-medium text-slate-700 mb-1">
                   Full Name <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="consult-full-name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Rajesh Sharma"
+                  autoComplete="name"
+                  aria-invalid={Boolean(errors.name)}
                   className={`w-full px-3 py-2 text-xs rounded-md border ${
                     errors.name ? 'border-red-500 focus:ring-red-200' : 'border-slate-300 focus:border-slate-900'
                   } focus:outline-hidden`}
@@ -395,14 +452,17 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="consult-mobile-number" className="block text-xs font-medium text-slate-700 mb-1">
                   Mobile Number <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="consult-mobile-number"
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="10-digit Indian mobile number"
+                  autoComplete="tel-national"
+                  aria-invalid={Boolean(errors.phone)}
                   className={`w-full px-3 py-2 text-xs rounded-md border ${
                     errors.phone ? 'border-red-500' : 'border-slate-300 focus:border-slate-900'
                   } focus:outline-hidden`}

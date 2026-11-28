@@ -62,7 +62,7 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
 
       {/* Progress Stepper Bar */}
       <div className="max-w-3xl mx-auto mb-10">
-        <div className="planner-chips" aria-label="Planner steps">
+        <div className="planner-chips" role="group" aria-label="Planner steps">
           {stepLabels.map((label, index) => (
             <span key={label} className={index + 1 === step ? 'is-on' : index + 1 < step ? 'is-done' : ''}>{index + 1}. {label}</span>
           ))}
@@ -98,10 +98,12 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">Your Full Name</label>
+                <label htmlFor="planner-name" className="block text-xs font-medium text-slate-700 mb-1.5">Your Full Name</label>
                 <input
+                  id="planner-name"
                   type="text"
                   placeholder="e.g. Ananya Sen"
+                  autoComplete="name"
                   value={plannerData.name}
                   onChange={(e) => setPlannerData({ ...plannerData, name: e.target.value })}
                   className="w-full px-4 py-2.5 text-xs rounded-md border border-slate-300 focus:border-slate-900 focus:outline-hidden"
@@ -109,8 +111,9 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">Current Age</label>
+                <label htmlFor="planner-age" className="block text-xs font-medium text-slate-700 mb-1.5">Current Age</label>
                 <input
+                  id="planner-age"
                   type="number"
                   min={18}
                   max={75}
@@ -123,7 +126,7 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
 
             <div>
               <div className="flex justify-between items-center mb-2">
-                <label className="text-xs font-medium text-slate-700">
+                <label htmlFor="planner-surplus" className="text-xs font-medium text-slate-700">
                   Estimated Monthly Surplus for Investing
                 </label>
                 <span className="text-sm font-semibold font-mono text-slate-900">
@@ -131,6 +134,7 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
                 </span>
               </div>
               <input
+                  id="planner-surplus"
                 type="range"
                 min={5000}
                 max={300000}
@@ -181,10 +185,11 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
 
             <div>
               <div className="flex justify-between items-center mb-2">
-                <label className="text-xs font-medium text-slate-700">Estimated Target Amount (in Today's Value)</label>
+                <label htmlFor="planner-goal" className="text-xs font-medium text-slate-700">Estimated Target Amount (in Today's Value)</label>
                 <span className="text-sm font-semibold font-mono text-slate-900">{formatINR(plannerData.goalAmount)}</span>
               </div>
               <input
+                  id="planner-goal"
                 type="range"
                 min={1000000}
                 max={50000000}
@@ -213,10 +218,11 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
 
             <div>
               <div className="flex justify-between items-center mb-2.5">
-                <label className="text-xs font-medium text-slate-700">Goal Timeline (Years)</label>
+                <label htmlFor="planner-horizon" className="text-xs font-medium text-slate-700">Goal Timeline (Years)</label>
                 <span className="text-lg font-bold font-mono text-[#78A832]">{plannerData.horizonYears} Years</span>
               </div>
               <input
+                  id="planner-horizon"
                 type="range"
                 min={3}
                 max={30}
@@ -254,10 +260,11 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
 
             <div>
               <div className="flex justify-between items-center mb-2.5">
-                <label className="text-xs font-medium text-slate-700">Current Dedicated Savings / Folios</label>
+                <label htmlFor="planner-savings" className="text-xs font-medium text-slate-700">Current Dedicated Savings / Folios</label>
                 <span className="text-sm font-semibold font-mono text-slate-900">{formatINR(plannerData.existingSavings)}</span>
               </div>
               <input
+                  id="planner-savings"
                 type="range"
                 min={0}
                 max={5000000}
@@ -291,10 +298,11 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="planner-inflation" className="block text-xs font-medium text-slate-700 mb-1.5">
                   Expected Inflation: <span className="font-mono">{plannerData.assumedInflation}%</span>
                 </label>
                 <input
+                  id="planner-inflation"
                   type="range"
                   min={4}
                   max={9}
@@ -308,10 +316,11 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="planner-return" className="block text-xs font-medium text-slate-700 mb-1.5">
                   Estimated Portfolio CAGR: <span className="font-mono">{plannerData.assumedReturn}%</span>
                 </label>
                 <input
+                  id="planner-return"
                   type="range"
                   min={8}
                   max={15}
@@ -373,7 +382,14 @@ export const WealthPlannerView: React.FC<WealthPlannerViewProps> = ({
                   : ` The gap still to fund is ${formatINR(goalCalculation.shortfall, { compact: true })}.`}
                 {' '}Monthly surplus {formatINR(plannerData.monthlySurplus)} covers {Math.min(100, Math.round((plannerData.monthlySurplus / Math.max(1, goalCalculation.requiredMonthlySIP)) * 100))}% of the required SIP.
               </p>
-              <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden" aria-label="Progress of monthly surplus against the required SIP">
+              <div
+                className="w-full h-2 bg-slate-200 rounded-full overflow-hidden"
+                role="progressbar"
+                aria-label="Monthly surplus as a share of the required SIP"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(100, Math.round((plannerData.monthlySurplus / Math.max(1, goalCalculation.requiredMonthlySIP)) * 100))}
+              >
                 <div className="h-full bg-[#0F3D2E]" style={{ width: `${Math.min(100, Math.round((plannerData.monthlySurplus / Math.max(1, goalCalculation.requiredMonthlySIP)) * 100))}%` }} />
               </div>
             </div>
