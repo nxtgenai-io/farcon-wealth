@@ -25,7 +25,7 @@ const memory = new Map<string, Memory>();
 export function schemeCodes(): number[] {
   const found = new Set<number>();
   for (const category of fundBook.categories) {
-    for (const scheme of category.schemes) {
+    for (const scheme of category.schemes as Array<{ code?: number }>) {
       const code = Number(scheme.code);
       if (code > 0) found.add(code);
     }

@@ -265,12 +265,14 @@ const fundUiFiles = [
   'src/components/pages/SitePages.tsx',
   'src/features/mutual-funds/MutualFundExplorerView.tsx',
   'src/content/seo/meta.ts',
+  'src/content/funds/schemes.json',
 ];
 for (const file of fundUiFiles) {
   const content = readFileSync(file, 'utf8');
   assert(!/Direct Growth/i.test(content), `${file} must not expose Direct Growth labels`);
 }
-console.log('✓ Direct Growth prohibition verified across fund UI and SEO metadata');
+assert(!/Free 15-Minute/i.test(readFileSync('src/components/sections/home/PageCta.tsx', 'utf8')), 'PageCta must not make unverified free 15-minute call claims');
+console.log('✓ Direct Growth prohibition verified across fund UI, catalog JSON, and SEO metadata');
 
 const legalAndBlogRoutes = [
   '/about',

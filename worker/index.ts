@@ -1,6 +1,7 @@
 import { allowLead, forwardLead, sanitiseLead, verifyTurnstile } from '../src/lib/api/sheetLead.ts';
 import { liveNavResponse } from '../src/lib/api/liveNav.ts';
 import { marketResponse } from '../src/lib/api/market.ts';
+import { FUND_DATA_PROVENANCE } from '../src/data/mockFunds.ts';
 import {
   AI_FALLBACK_TEXT,
   AI_MAX_INPUT,
@@ -200,6 +201,14 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
     if (url.pathname === '/api/nav') {
       if (request.method !== 'GET') return json({ ok: false }, 405);
+      if (!FUND_DATA_PROVENANCE.isVerifiedRegularCatalogAvailable) {
+        return json({
+          ok: false,
+          configured: false,
+          funds: [],
+          message: FUND_DATA_PROVENANCE.governanceNote,
+        });
+      }
       try {
         return new Response(JSON.stringify(await liveNavResponse()), {
           headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=21600' },
