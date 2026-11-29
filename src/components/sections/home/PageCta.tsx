@@ -23,10 +23,10 @@ export const PageCta: React.FC<{ onBook: () => void }> = ({ onBook }) => {
         <div>
           <span className="hf-eye">Ready to take the next step?</span>
           <h2>Let&apos;s build your financial future, together.</h2>
-          <p>Get personalised guidance from our experts. No pressure, just a conversation about your goals.</p>
+          <p>Speak with our AMFI-registered distributor team about your goals, time horizon, and investment plan.</p>
           <div className="hf-cta-row">
             <button type="button" className="hf-btn hf-btn-gold" onClick={onBook}>
-              Book a Free 15-Minute Call <ArrowRight size={16} />
+              Talk to Our Team <ArrowRight size={16} />
             </button>
             <a className="hf-btn hf-btn-white" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
           </div>
