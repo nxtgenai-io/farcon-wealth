@@ -5027,3 +5027,79 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   white-space: normal;
   max-width: 240px;
 }
+
+/* ------------------------------------------------------------------
+   Mobile usability pass (≤639px): comfortable tap targets (~40px+),
+   no body/disclaimer text under 12px, and floating actions that don't
+   cover reading text. Desktop and tablet layouts are untouched.
+   ------------------------------------------------------------------ */
+@media (max-width: 639px) {
+  /* Tap targets */
+  .hf-calc-preset-chip {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+  .hf-calc-presets { gap: 8px; }
+  .hf-goal-guide-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .hf-amfi-disc-link {
+    min-height: 40px;
+    font-size: 13px;
+  }
+  a[href^="tel:"]:not(p a, li p a),
+  a[href^="mailto:"]:not(p a, li p a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+
+  /* Readable small print (compliance text must stay legible) */
+  .is-home .hf-hero .hf-eye,
+  .hf-hero .hf-eye { font-size: 11px; }
+  .hf-calc-sub,
+  .hf-calc-scale,
+  .hf-calc-stat-k,
+  .hf-calc-disclaimer,
+  .hf-amfi-trademark-note,
+  .hf-amfi-disclaimer,
+  .hf-goal-preset-cue,
+  .hf-plan-studio .hf-scale,
+  .hf-result-callout-sub,
+  .hf-fund-kpi-label,
+  .hf-indicative,
+  .hf-source { font-size: 12px; }
+  .svc-kicker { font-size: 12px; }
+  .svc-card-desc { font-size: 12px; line-height: 1.4; }
+
+  /* Floating actions: AI launcher collapses to an icon so it stops
+     covering paragraph text; label stays available to screen readers. */
+  .fw-ai-launch {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .fw-ai-launch svg { width: 20px; height: 20px; }
+  .fw-ai-launch span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .fw-wa { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+  .fw-wa svg { width: 26px; height: 26px; }
+  .fw-top { min-width: 44px; min-height: 44px; }
+
+  .hf-fund-cta { min-height: 40px; }
+  .hf-truststrip li > button { min-height: 32px; }
+}

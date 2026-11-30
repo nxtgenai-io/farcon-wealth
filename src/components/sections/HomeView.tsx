@@ -512,7 +512,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
                   We distribute Regular Plans of mutual fund schemes and receive trail commissions from AMCs.{' '}
                   <button
                     type="button"
-                    className="underline text-[#0F3D2E] font-medium cursor-pointer"
+                    className="underline text-[#E6C56B] font-medium cursor-pointer"
                     onClick={() => navigate('/disclosures#commission' as RoutePath)}
                   >
                     View commission disclosure &amp; status
