@@ -914,17 +914,20 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
       <MarketSnapshot navigate={navigate} />
 
       <section className="hf-why" data-section="why">
-        <img
-          className="hf-why-photo"
-          {...bleedSrc('why-mountains')}
-          sizes="100vw"
-          alt="A mountain ridge at sunset with a small flag on the right-hand peak"
-          width={2880}
-          height={1400}
-          loading="eager"
-          fetchPriority="low"
-          decoding="async"
-        />
+        <picture>
+          <source media="(max-width: 599px)" srcSet="/images/home/why-mountains-portrait.webp" width={630} height={1400} />
+          <img
+            className="hf-why-photo"
+            {...bleedSrc('why-mountains')}
+            sizes="(max-width: 767px) 200vw, 100vw"
+            alt="A mountain ridge at sunset with a small flag on the right-hand peak"
+            width={2880}
+            height={1400}
+            loading="eager"
+            fetchPriority="low"
+            decoding="async"
+          />
+        </picture>
         <svg className="hf-flag" viewBox="0 0 72 120" aria-hidden="true">
           <path d="M16 116 V6" stroke="#F3D48A" strokeWidth="3" strokeLinecap="round" />
           <path d="M16 8 h46 l-12 16 12 16 H16 z" fill="#F3D48A" />
@@ -1076,18 +1079,21 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
       </Reveal>
 
       <section className="hf-cta" data-section="cta">
-        <img
-          className="bg is-family"
-          src="/images/home/cta-family-800.webp"
-          srcSet="/images/home/cta-family-800.webp 800w, /images/home/cta-family-1440.webp 1440w, /images/home/cta-family-1935.webp 1935w"
-          sizes="100vw"
-          alt="Three generations of a family smiling together on a sofa at home"
-          width={1935}
-          height={813}
-          loading="eager"
-          fetchPriority="low"
-          decoding="async"
-        />
+        <picture>
+          <source media="(max-width: 599px)" srcSet="/images/home/cta-family-portrait.webp" width={488} height={813} />
+          <img
+            className="bg is-family"
+            src="/images/home/cta-family-800.webp"
+            srcSet="/images/home/cta-family-800.webp 800w, /images/home/cta-family-1440.webp 1440w, /images/home/cta-family-1935.webp 1935w"
+            sizes="(max-width: 1279px) 200vw, 100vw"
+            alt="Three generations of a family smiling together on a sofa at home"
+            width={1935}
+            height={813}
+            loading="eager"
+            fetchPriority="low"
+            decoding="async"
+          />
+        </picture>
         <div className="hf-cta-scrim" />
         <div className="hf-cta-inner">
           <div>

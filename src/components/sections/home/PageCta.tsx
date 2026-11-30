@@ -6,18 +6,21 @@ export const PageCta: React.FC<{ onBook: () => void }> = ({ onBook }) => {
   const whatsapp = `https://wa.me/${FARCON_CONFIG.whatsappNumber}`;
   return (
     <section className="hf-cta">
-      <img
-        className="bg is-family"
-        src="/images/home/cta-family-800.webp"
-        srcSet="/images/home/cta-family-800.webp 800w, /images/home/cta-family-1440.webp 1440w, /images/home/cta-family-1935.webp 1935w"
-        sizes="100vw"
-        alt="Three generations of a family smiling together on a sofa at home"
-        width={1935}
-        height={813}
-        loading="eager"
-        fetchPriority="low"
-        decoding="async"
-      />
+      <picture>
+        <source media="(max-width: 599px)" srcSet="/images/home/cta-family-portrait.webp" width={488} height={813} />
+        <img
+          className="bg is-family"
+          src="/images/home/cta-family-800.webp"
+          srcSet="/images/home/cta-family-800.webp 800w, /images/home/cta-family-1440.webp 1440w, /images/home/cta-family-1935.webp 1935w"
+          sizes="(max-width: 1279px) 200vw, 100vw"
+          alt="Three generations of a family smiling together on a sofa at home"
+          width={1935}
+          height={813}
+          loading="eager"
+          fetchPriority="low"
+          decoding="async"
+        />
+      </picture>
       <div className="hf-cta-scrim" />
       <div className="hf-cta-inner">
         <div>
