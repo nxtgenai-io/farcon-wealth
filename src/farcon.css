@@ -5282,9 +5282,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .fw-call:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 61, 46, 0.3); }
+/* The mobile tel:-link rule (display:flex; width:fit-content) is more specific
+   than .fw-call and squashed this round button into a pill; pin its shape. */
+.fw-float a.fw-call {
+  display: inline-flex;
+  flex: none;
+  width: 52px;
+  min-width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 50%;
+}
+.fw-float a.fw-call svg { width: 22px; height: 22px; flex: none; }
 .fw-call:focus-visible { outline: 2px solid #F3D48A; outline-offset: 3px; }
 @media (max-width: 639px) {
-  .fw-call { width: 48px; height: 48px; }
+  .fw-float a.fw-call { width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
 }
 
 /* Simple list dropdowns in the primary nav (Mutual Funds, Calculators, Investor Education). */
