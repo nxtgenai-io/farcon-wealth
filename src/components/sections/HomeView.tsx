@@ -107,12 +107,12 @@ function PlanningPlant() {
 const PLAN_TABS = ['Retirement', 'Child Education', 'Wealth Creation', 'Tax Saving'] as const;
 
 const TOOLS: { title: string; text: string; href: RoutePath; tint: string; icon: React.ReactNode }[] = [
-  { title: 'SIP Calculator', text: 'Build wealth regularly', href: '/calculators/sip', tint: '#E5F6EA', icon: <TrendingUp size={16} color="#1F9D55" /> },
-  { title: 'Lumpsum Calculator', text: 'Grow your investments', href: '/calculators/lumpsum', tint: '#E7F0FB', icon: <Wallet size={16} color="#3B82C4" /> },
-  { title: 'Goal Planner', text: 'Plan for your dreams', href: '/calculators/goal', tint: '#FDE8D0', icon: <Target size={16} color="#E07A2F" /> },
-  { title: 'Retirement Planner', text: 'Secure your future', href: '/calculators/retirement', tint: '#E5F2FB', icon: <User size={16} color="#3B82C4" /> },
-  { title: 'Historical Returns', text: 'Analyse past performance', href: '/mutual-funds', tint: '#FDE8EA', icon: <LineChart size={16} color="#D4535A" /> },
-  { title: 'Risk Analysis', text: 'Understand your risk', href: '/investor-quiz', tint: '#F3E8FB', icon: <Shield size={16} color="#8A4FB3" /> },
+  { title: 'SIP Calculator', text: 'Estimate what a monthly SIP could grow to', href: '/calculators/sip', tint: '#E5F6EA', icon: <TrendingUp size={16} color="#1F9D55" /> },
+  { title: 'Lumpsum Calculator', text: 'See how a one-time amount may grow', href: '/calculators/lumpsum', tint: '#E7F0FB', icon: <Wallet size={16} color="#3B82C4" /> },
+  { title: 'Goal Planner', text: 'Find the monthly SIP a goal needs', href: '/calculators/goal', tint: '#FDE8D0', icon: <Target size={16} color="#E07A2F" /> },
+  { title: 'Retirement Planner', text: 'Estimate the corpus your retirement may need', href: '/calculators/retirement', tint: '#E5F2FB', icon: <User size={16} color="#3B82C4" /> },
+  { title: 'Fund Categories', text: 'Compare equity, debt, hybrid and ELSS', href: '/mutual-funds', tint: '#FDE8EA', icon: <LineChart size={16} color="#D4535A" /> },
+  { title: 'Risk Profile Quiz', text: 'Check how much market ups and downs suit you', href: '/investor-quiz', tint: '#F3E8FB', icon: <Shield size={16} color="#8A4FB3" /> },
 ];
 
 function AreaChart({
@@ -967,9 +967,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
       <Reveal as="section" className="hf-section hf-tools-section" data-section="tools">
         <div className="hf-wrap hf-split">
           <div>
-            <span className="hf-eye">Powerful tools for every stage</span>
+            <span className="hf-eye">Free planning tools</span>
             <h2>Calculators &amp; Planners</h2>
-            <p className="hf-lede">Make better decisions with our easy-to-use financial tools.</p>
+            <p className="hf-lede">Put numbers to your goals. Every result is an estimate based on the assumptions you choose, not a promise of returns.</p>
             <button type="button" className="hf-textlink" onClick={() => navigate('/calculators')}>Explore All Calculators →</button>
           </div>
           <div className="hf-tools">
