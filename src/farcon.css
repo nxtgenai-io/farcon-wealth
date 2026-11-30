@@ -5229,3 +5229,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .hf-cta img.bg.is-family,
   .is-home .hf-cta img.bg.is-family { object-position: center 20%; }
 }
+
+/* Homepage "Understand categories for your goals": four category cards in
+   an auto-fit grid left the 4th card alone on a second row at desktop
+   widths. Use a fixed 2-column grid (2×2) from 600px up, one column on
+   phones, and let the horizon line wrap instead of being cut off. */
+.hf-funds-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 600px) {
+  .hf-funds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hf-funds-grid > .hf-fund-card:only-child { grid-column: 1 / -1; }
+}
+.hf-funds-grid .hf-fund-card .hf-sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* Keep the section intro in view beside the taller card block on desktop. */
+@media (min-width: 1100px) {
+  .is-home [data-section="funds"] .hf-funds-intro {
+    position: sticky;
+    top: 96px;
+  }
+}
