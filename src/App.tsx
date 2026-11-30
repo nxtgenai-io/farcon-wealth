@@ -24,6 +24,7 @@ const ContactPage = lazy(() => import('@/components/pages/SitePages').then((m) =
 const DisclosuresPage = lazy(() => import('@/components/pages/SitePages').then((m) => ({ default: m.DisclosuresPage })));
 const EducationPage = lazy(() => import('@/components/pages/SitePages').then((m) => ({ default: m.EducationPage })));
 const FundsPage = lazy(() => import('@/components/pages/SitePages').then((m) => ({ default: m.FundsPage })));
+const SchemeInfoPage = lazy(() => import('@/components/pages/SitePages').then((m) => ({ default: m.SchemeInfoPage })));
 const ArticlePage = lazy(() => import('@/components/pages/SitePages').then((m) => ({ default: m.ArticlePage })));
 const StartInvestingPage = lazy(() => import('@/components/pages/SitePages').then((m) => ({ default: m.StartInvestingPage })));
 const LoginPage = lazy(() => import('@/components/pages/SitePages').then((m) => ({ default: m.LoginPage })));
@@ -147,13 +148,19 @@ export function App() {
       const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (currentFull !== parsed.fullPath) {
         window.history.pushState({}, '', parsed.fullPath);
+        // pushState doesn't fire hashchange; pages with in-page tabs listen for it.
+        if (parsed.hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
       }
       if (!parsed.hash) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        window.setTimeout(() => {
-          document.querySelector(parsed.hash)?.scrollIntoView({ behavior: 'smooth' });
-        }, 60);
+        // The target may be on a lazily loaded page, so retry for up to ~2s.
+        const scrollToHash = (tries: number) => {
+          const target = document.querySelector(parsed.hash);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          else if (tries < 40) window.setTimeout(() => scrollToHash(tries + 1), 50);
+        };
+        window.setTimeout(() => scrollToHash(0), 60);
       }
       captureUtm();
     }
@@ -275,6 +282,10 @@ export function App() {
     // 8. Mutual Fund Explorer
     if (currentPath === '/start-investing') {
       return <StartInvestingPage />;
+    }
+
+    if (currentPath === '/scheme-information') {
+      return <SchemeInfoPage navigate={navigate} />;
     }
 
     if (currentPath === '/mutual-funds' || currentPath.startsWith('/mutual-funds/')) {

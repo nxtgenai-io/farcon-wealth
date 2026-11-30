@@ -1,5 +1,5 @@
 /* Farcon Wealth offline shell. Network-first for pages, cache-first for built assets. */
-const CACHE = 'farcon-shell-v1';
+const CACHE = 'farcon-shell-v2';
 const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

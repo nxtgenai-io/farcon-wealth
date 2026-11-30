@@ -27,6 +27,7 @@ export type RoutePath =
   | '/investor-quiz'
   | '/wealth-planner'
   | '/mutual-funds'
+  | '/scheme-information'
   | '/portfolio-review'
   | '/investor-login'
   | '/education'

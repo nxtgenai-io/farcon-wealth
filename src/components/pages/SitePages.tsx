@@ -694,3 +694,248 @@ export const DisclosuresPage: React.FC<{ section?: 'privacy' | 'terms' | 'grieva
     </div>
   );
 };
+
+const OFFICIAL_SOURCES = {
+  nav: 'https://www.amfiindia.com/net-asset-value',
+  performance: 'https://www.amfiindia.com/otherdata/fund-performance',
+  investorCorner: 'https://www.amfiindia.com/investor',
+  sebiFilings: 'https://www.sebi.gov.in/filings/mutual-funds.html',
+};
+
+const SCHEME_DOCS = [
+  {
+    key: 'sid',
+    short: 'SID',
+    title: 'Scheme Information Document',
+    summary: 'The full description of one scheme: what it invests in, how, and with what risks.',
+    lookFor: ['Investment objective and asset allocation', 'Riskometer level and benchmark', 'Exit load and minimum investment', 'Fund manager and their experience'],
+  },
+  {
+    key: 'kim',
+    short: 'KIM',
+    title: 'Key Information Memorandum',
+    summary: 'A short summary of the SID, usually attached to the application form.',
+    lookFor: ['Total expense ratio (Regular Plan)', 'Riskometer and product label', 'Past returns against the benchmark', 'How to invest and redeem'],
+  },
+  {
+    key: 'sai',
+    short: 'SAI',
+    title: 'Statement of Additional Information',
+    summary: 'Details about the fund house that apply to all of its schemes.',
+    lookFor: ['Sponsor, trustees and the AMC', 'Tax treatment of investments', 'Investor rights and services', 'Valuation and governance policies'],
+  },
+];
+
+const NAV_FAQ = [
+  {
+    q: 'Where do I find the NAV of a scheme I hold?',
+    a: 'On your account statement, on the fund house website, or on AMFI\'s daily NAV page linked above. NAV is declared after market close on each business day.',
+  },
+  {
+    q: 'How should I compare performance?',
+    a: 'Compare a scheme with its own benchmark and with other schemes in the same category, over a period that matches your goal (for example 5 years for a long-term goal).',
+  },
+  {
+    q: 'Why do Regular and Direct Plans show different NAVs?',
+    a: 'Regular Plans include distributor commission in the expense ratio, so their NAV and returns are lower than the Direct Plan of the same scheme. Farcon Wealth distributes Regular Plans.',
+  },
+];
+
+type SchemeTab = 'documents' | 'nav';
+const tabFromHash = (): SchemeTab => (typeof window !== 'undefined' && window.location.hash === '#nav' ? 'nav' : 'documents');
+
+/** Interactive illustration: the same amount invested at two different NAVs grows identically. */
+function NavExplainer() {
+  const [amount, setAmount] = useState(10000);
+  const [change, setChange] = useState(10);
+  const navs = [10, 100];
+  const fmt = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+  return (
+    <div className="si-explainer" aria-live="polite">
+      <div className="si-explainer-controls">
+        <label>
+          <span>Amount invested <strong>{fmt(amount)}</strong></span>
+          <input type="range" min={1000} max={100000} step={1000} value={amount} onChange={(e) => setAmount(Number(e.target.value))} aria-label="Amount invested" />
+        </label>
+        <label>
+          <span>Change in NAV <strong>{change > 0 ? '+' : ''}{change}%</strong></span>
+          <input type="range" min={-20} max={30} step={1} value={change} onChange={(e) => setChange(Number(e.target.value))} aria-label="Change in NAV percent" />
+        </label>
+      </div>
+      <div className="si-explainer-cards">
+        {navs.map((nav) => {
+          const units = amount / nav;
+          const newNav = nav * (1 + change / 100);
+          return (
+            <div key={nav} className="si-explainer-card">
+              <span className="hf-eye">Scheme with NAV ₹{nav}</span>
+              <p><b>{units.toLocaleString('en-IN', { maximumFractionDigits: 1 })}</b> units bought</p>
+              <p>NAV moves to <b>₹{newNav.toFixed(2)}</b></p>
+              <p className="si-explainer-value">Value: <b>{fmt(units * newNav)}</b></p>
+            </div>
+          );
+        })}
+      </div>
+      <p className="hf-note">Same amount, same percentage change, same result. Illustration only, not a scheme projection.</p>
+    </div>
+  );
+}
+
+/**
+ * Scheme Information and NAV / Performance.
+ * Scheme-level figures stay off this site until the owner supplies a verified
+ * Regular Plan scheme list (see docs/LEGAL_OWNER_INPUTS.md #3), so this page
+ * points investors to the official AMFI and SEBI sources instead of showing
+ * NAVs or returns of its own.
+ */
+export const SchemeInfoPage: React.FC<{ navigate: (path: RoutePath) => void }> = ({ navigate }) => {
+  const [tab, setTab] = useState<SchemeTab>(tabFromHash);
+  const [openDoc, setOpenDoc] = useState<string | null>('sid');
+
+  // Menu links (#documents / #nav) switch the tab, including when already on this page.
+  useEffect(() => {
+    const sync = () => setTab(tabFromHash());
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  const choose = (next: SchemeTab) => {
+    setTab(next);
+    window.history.replaceState({}, '', `/scheme-information#${next}`);
+  };
+  const onTabKey = (event: React.KeyboardEvent) => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const next = tab === 'documents' ? 'nav' : 'documents';
+      choose(next);
+      document.getElementById(`si-tab-${next}`)?.focus();
+    }
+  };
+
+  return (
+    <div className="pg si-page">
+      <div className="pg-wrap">
+        <div className="breadcrumbs">
+          <button type="button" onClick={() => navigate('/mutual-funds')}>Mutual funds</button>
+          <span aria-hidden="true">/</span>
+          <span>Scheme information, NAV and performance</span>
+        </div>
+
+        <section className="si-hero">
+          <div className="si-hero-copy">
+            <span className="hf-eye">Mutual Fund Section · Regular Plans · ARN {FARCON_CONFIG.arn}</span>
+            <h1>Read the scheme. Check the numbers.</h1>
+            <p className="lede">
+              Before you invest, read a scheme&apos;s official documents and check its NAV and track record at the source.
+              Farcon Wealth does not publish scheme NAVs or returns on this site; the official links here are always current.
+            </p>
+          </div>
+          <figure className="si-hero-media">
+            <img
+              src="/images/home/svc-planning-800.webp"
+              srcSet="/images/home/svc-planning-800.webp 800w, /images/home/svc-planning-1600.webp 1600w"
+              sizes="(min-width: 1100px) 560px, (min-width: 768px) 45vw, 100vw"
+              alt="An open notebook, a desk calendar and a cup of tea on a wooden desk"
+              width={800}
+              height={450}
+              decoding="async"
+            />
+          </figure>
+        </section>
+
+        <div className="si-tabs" role="tablist" aria-label="Scheme information sections" onKeyDown={onTabKey}>
+          <button id="si-tab-documents" type="button" role="tab" aria-selected={tab === 'documents'} aria-controls="documents" tabIndex={tab === 'documents' ? 0 : -1} className={tab === 'documents' ? 'is-on' : ''} onClick={() => choose('documents')}>
+            Scheme documents
+          </button>
+          <button id="si-tab-nav" type="button" role="tab" aria-selected={tab === 'nav'} aria-controls="nav" tabIndex={tab === 'nav' ? 0 : -1} className={tab === 'nav' ? 'is-on' : ''} onClick={() => choose('nav')}>
+            NAV &amp; performance
+          </button>
+        </div>
+
+        <section id="documents" role="tabpanel" aria-labelledby="si-tab-documents" hidden={tab !== 'documents'} className="si-panel">
+          <div className="si-docs">
+            {SCHEME_DOCS.map((doc) => {
+              const open = openDoc === doc.key;
+              return (
+                <article key={doc.key} className={`si-doc${open ? ' is-open' : ''}`}>
+                  <span className="si-doc-badge">{doc.short}</span>
+                  <h3>{doc.title}</h3>
+                  <p>{doc.summary}</p>
+                  <button type="button" className="si-doc-toggle" aria-expanded={open} onClick={() => setOpenDoc(open ? null : doc.key)}>
+                    {open ? 'Hide' : 'What to look for'}
+                  </button>
+                  {open && (
+                    <ul className="si-doc-list">
+                      {doc.lookFor.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+          <div className="si-source">
+            <p>Each fund house publishes these on its own website. SEBI also hosts the filed documents.</p>
+            <div className="hf-cta-row">
+              <a className="hf-btn hf-btn-outline" href={OFFICIAL_SOURCES.sebiFilings} target="_blank" rel="noreferrer">SEBI filings (SID / SAI / KIM)</a>
+              <a className="hf-btn hf-btn-outline" href={OFFICIAL_SOURCES.investorCorner} target="_blank" rel="noreferrer">AMFI Investor Corner</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="nav" role="tabpanel" aria-labelledby="si-tab-nav" hidden={tab !== 'nav'} className="si-panel">
+          <div className="si-nav-grid">
+            <div className="si-nav-cards">
+              <article className="pg-card si-nav-card">
+                <h3>Latest NAV</h3>
+                <p>AMFI publishes the Net Asset Value of every scheme each business day. Choose the Regular Plan of the scheme you hold or are considering.</p>
+                <a className="hf-btn hf-btn-green" href={OFFICIAL_SOURCES.nav} target="_blank" rel="noreferrer">Check NAV on AMFI</a>
+              </article>
+              <article className="pg-card si-nav-card">
+                <h3>Fund performance</h3>
+                <p>AMFI&apos;s performance tables compare schemes in a category against their benchmark over 1, 3, 5 and 10 years.</p>
+                <a className="hf-btn hf-btn-outline" href={OFFICIAL_SOURCES.performance} target="_blank" rel="noreferrer">View performance on AMFI</a>
+              </article>
+            </div>
+            <figure className="si-nav-media">
+              <img
+                src="/images/home/article-funds-800.webp"
+                srcSet="/images/home/article-funds-800.webp 800w, /images/home/article-funds-1600.webp 1600w"
+                sizes="(min-width: 1100px) 520px, 100vw"
+                alt="Stacks of coins with a seedling growing between them"
+                width={800}
+                height={550}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+
+          <h2 className="si-subhead">Does a lower NAV mean a cheaper fund?</h2>
+          <NavExplainer />
+
+          <h2 className="si-subhead">Reading NAV and returns</h2>
+          <div className="si-faq">
+            {NAV_FAQ.map((item) => (
+              <details key={item.q} className="acc">
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <p className="hf-note si-risk">
+          {COMPLIANCE_REGISTRY.statutoryMutualFund.standardRisk} Past performance may or may not be sustained in future and is not a guarantee of future returns.
+        </p>
+        <div className="hf-cta-row">
+          <button type="button" className="hf-btn hf-btn-green" onClick={() => navigate('/mutual-funds')}>Explore fund categories</button>
+          <button type="button" className="hf-btn hf-btn-outline" onClick={() => navigate('/commission-disclosure')}>Commission disclosure</button>
+        </div>
+      </div>
+    </div>
+  );
+};

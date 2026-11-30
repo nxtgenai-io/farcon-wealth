@@ -25,12 +25,13 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({
       {isFooter ? (
         <>
           <picture className="fw-lockup-media">
-            <source type="image/webp" srcSet="/brand/farcon-lockup-1x.webp 1x, /brand/farcon-lockup-2x.webp 2x" />
+            <source type="image/webp" srcSet="/brand/farcon-logo-64.webp 1x, /brand/farcon-logo-128.webp 2x" />
             <img
-              src="/brand/farcon-lockup-1x.png"
-              srcSet="/brand/farcon-lockup-1x.png 1x, /brand/farcon-lockup-2x.png 2x"
+              className="fw-lockup-logo"
+              src="/brand/farcon-logo-64.png"
+              srcSet="/brand/farcon-logo-64.png 1x, /brand/farcon-logo-128.png 2x"
               alt="Farcon Wealth"
-              width={163}
+              width={135}
               height={64}
               loading="lazy"
               decoding="async"
@@ -41,26 +42,19 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({
           </small>
         </>
       ) : (
-        <span className="fw-lockup-unit">
+        <picture className="fw-lockup-media">
+          <source type="image/webp" srcSet="/brand/farcon-logo-48.webp 1x, /brand/farcon-logo-96.webp 2x, /brand/farcon-logo-144.webp 3x" />
           <img
-            src="/brand/farcon-official-stag.png"
-            alt=""
-            className="fw-lockup-stag"
-            width={456}
-            height={400}
-            loading="eager"
-            decoding="sync"
-          />
-          <img
-            src="/brand/farcon-official-wordmark.png"
+            className="fw-lockup-logo"
+            src="/brand/farcon-logo-48.png"
+            srcSet="/brand/farcon-logo-48.png 1x, /brand/farcon-logo-96.png 2x, /brand/farcon-logo-144.png 3x"
             alt="Farcon Wealth"
-            className="fw-lockup-wordmark-img"
-            width={459}
-            height={172}
+            width={101}
+            height={48}
             loading="eager"
             decoding="sync"
           />
-        </span>
+        </picture>
       )}
     </button>
   );
