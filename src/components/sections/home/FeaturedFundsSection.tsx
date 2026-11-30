@@ -114,13 +114,7 @@ export const FeaturedFundsSection: React.FC<FeaturedFundsSectionProps> = ({ navi
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-              gap: '16px',
-            }}
-          >
+          <div className="hf-funds-grid">
             {visibleCategories.map((cat) => (
               <article key={cat.name} className="hf-fund hf-fund-card">
                 <div className="hf-fund-title-wrap">
