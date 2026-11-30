@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RoutePath } from '@/types';
-import { PRIMARY_NAV } from '@/content/site/nav';
+import { NAV_SEARCH_ITEMS, PRIMARY_NAV } from '@/content/site/nav';
 import { ServiceShowcase } from '@/components/sections/ServiceShowcase';
 import { BrandLockup } from '@/components/layout/BrandLockup';
 import { FARCON_CONFIG } from '@/content/site/config';
@@ -17,18 +17,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [servicesOpen, setServicesOpen] = useState(false);
+  const [dropOpen, setDropOpen] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [menuServices, setMenuServices] = useState(false);
+  const [menuSub, setMenuSub] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setOpen(false);
     setSearchOpen(false);
-    setServicesOpen(false);
+    setDropOpen(null);
     setMoreOpen(false);
-    setMenuServices(false);
+    setMenuSub(null);
   }, [currentPath]);
 
   useEffect(() => {
@@ -84,13 +84,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
     };
   }, [open]);
 
-  const go = (path: RoutePath) => {
+  const go = (path: RoutePath | string) => {
     setOpen(false);
     setSearchOpen(false);
-    navigate(path);
+    setDropOpen(null);
+    navigate(path as RoutePath);
   };
 
-  const results = PRIMARY_NAV.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()));
+  const pathOf = (href: string) => href.split('#')[0];
+  const isActive = (item: (typeof PRIMARY_NAV)[number]) =>
+    item.href === '/'
+      ? currentPath === '/'
+      : currentPath === item.href ||
+        currentPath.startsWith(`${item.href}/`) ||
+        (item.children ?? []).some((child) => pathOf(child.href) !== '/' && currentPath === pathOf(child.href));
+
+  const results = NAV_SEARCH_ITEMS.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
     <header className={`fw-header${compact ? ' is-compact' : ''}`}>
@@ -102,32 +111,55 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
         <BrandLockup onClick={() => go('/')} />
         <nav className="fw-nav" aria-label="Primary">
           {PRIMARY_NAV.map((item) =>
-            item.href === '/services' ? (
+            item.href === '/services' || item.children ? (
               <div
                 key={item.href}
-                className="fw-nav-drop"
-                onMouseEnter={() => setServicesOpen(true)}
-                onMouseLeave={() => setServicesOpen(false)}
+                className={`fw-nav-drop${item.later ? ' fw-nav-later' : ''}`}
+                onMouseEnter={() => setDropOpen(item.href)}
+                onMouseLeave={() => setDropOpen(null)}
               >
                 <button
                   type="button"
-                  className={currentPath.startsWith('/services') ? 'is-active' : ''}
-                  aria-expanded={servicesOpen}
-                  onClick={() => go('/services')}
+                  className={isActive(item) ? 'is-active' : ''}
+                  aria-expanded={dropOpen === item.href}
+                  aria-haspopup="true"
+                  onClick={() => go(item.href)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown') {
+                      event.preventDefault();
+                      setDropOpen(item.href);
+                    }
+                    if (event.key === 'Escape') setDropOpen(null);
+                  }}
                 >
-                  Services <ChevronDown size={14} aria-hidden="true" />
+                  {item.short} <ChevronDown size={14} aria-hidden="true" />
                 </button>
-                {servicesOpen && (
-                  <div className="fw-nav-panel svc-menu-panel">
-                    <ServiceShowcase variant="menu" navigate={go} />
-                  </div>
+                {dropOpen === item.href && (
+                  item.href === '/services' ? (
+                    <div className="fw-nav-panel svc-menu-panel">
+                      <ServiceShowcase variant="menu" navigate={go} />
+                    </div>
+                  ) : (
+                    <div className="fw-nav-panel fw-nav-list" onKeyDown={(event) => { if (event.key === 'Escape') setDropOpen(null); }}>
+                      {item.children!.map((child) => (
+                        <button
+                          key={child.href}
+                          type="button"
+                          className={currentPath === pathOf(child.href) && !child.href.includes('#') ? 'is-active' : ''}
+                          onClick={() => go(child.href)}
+                        >
+                          {child.label}
+                        </button>
+                      ))}
+                    </div>
+                  )
                 )}
               </div>
             ) : (
               <button
                 key={item.href}
                 type="button"
-                className={`${currentPath === item.href ? 'is-active' : ''}${item.later ? ' fw-nav-later' : ''}`}
+                className={`${isActive(item) ? 'is-active' : ''}${item.later ? ' fw-nav-later' : ''}`}
                 onClick={() => go(item.href)}
               >
                 {item.short}
@@ -191,7 +223,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
             />
           </label>
           <ul>
-            {(query.trim() ? results : PRIMARY_NAV).map((item) => (
+            {(query.trim() ? results : NAV_SEARCH_ITEMS).map((item) => (
               <li key={item.href}>
                 <button type="button" onClick={() => go(item.href)}>
                   {item.label}
@@ -206,25 +238,35 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
           <button type="button" className="fw-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />
           <div ref={drawerRef} id="mobile-menu" className="fw-drawer" role="dialog" aria-modal="true" aria-label="Mobile">
             {PRIMARY_NAV.map((item) =>
-              item.href === '/services' ? (
+              item.href === '/services' || item.children ? (
                 <div key={item.href} className="fw-sub">
                   <button
                     type="button"
-                    className={currentPath.startsWith('/services') ? 'is-active' : ''}
-                    aria-expanded={menuServices}
-                    onClick={() => setMenuServices((value) => !value)}
+                    className={isActive(item) ? 'is-active' : ''}
+                    aria-expanded={menuSub === item.href}
+                    onClick={() => setMenuSub((value) => (value === item.href ? null : item.href))}
                   >
-                    Services <ChevronDown size={16} aria-hidden="true" />
+                    {item.label} <ChevronDown size={16} aria-hidden="true" />
                   </button>
-                  {menuServices && (
+                  {menuSub === item.href && (
                     <div className="svc-drawer-menu">
-                      <button type="button" onClick={() => go('/services')}>All services</button>
-                      <ServiceShowcase variant="menu" navigate={go} />
+                      {item.href === '/services' ? (
+                        <>
+                          <button type="button" onClick={() => go('/services')}>All services</button>
+                          <ServiceShowcase variant="menu" navigate={go} />
+                        </>
+                      ) : (
+                        item.children!.map((child) => (
+                          <button key={child.href} type="button" onClick={() => go(child.href)}>
+                            {child.label}
+                          </button>
+                        ))
+                      )}
                     </div>
                   )}
                 </div>
               ) : (
-                <button key={item.href} type="button" className={currentPath === item.href ? 'is-active' : ''} onClick={() => go(item.href)}>
+                <button key={item.href} type="button" className={isActive(item) ? 'is-active' : ''} onClick={() => go(item.href)}>
                   {item.label}
                 </button>
               ),

@@ -5050,9 +5050,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     min-height: 40px;
     font-size: 13px;
   }
+  /* Block-level so stacked phone/email links stay on separate lines. */
   a[href^="tel:"]:not(p a, li p a),
   a[href^="mailto:"]:not(p a, li p a) {
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
     align-items: center;
     min-height: 36px;
   }
@@ -5263,4 +5265,192 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .is-home .hf-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .is-home .hf-tool h2 { font-size: 15px; }
   .is-home .hf-tool p { font-size: 13.5px; line-height: 1.45; }
+}
+
+/* Floating call button, stacked above WhatsApp (requirement: WhatsApp / Call buttons). */
+.fw-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--fw-forest);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(15, 61, 46, 0.25);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.fw-call:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 61, 46, 0.3); }
+.fw-call:focus-visible { outline: 2px solid #F3D48A; outline-offset: 3px; }
+@media (max-width: 639px) {
+  .fw-call { width: 48px; height: 48px; }
+}
+
+/* Simple list dropdowns in the primary nav (Mutual Funds, Calculators, Investor Education). */
+.fw-nav-panel.fw-nav-list { width: 240px; display: grid; gap: 2px; }
+.fw-nav-panel.fw-nav-list button { padding: 9px 12px; font-size: 14px; }
+.fw-nav-panel.fw-nav-list button.is-active { background: var(--fw-cream); box-shadow: none; }
+
+/* In-page targets (e.g. /education#videos, /scheme-information#nav) land below the sticky header. */
+.pg [id], .hf-section[id], section[id] { scroll-margin-top: calc(var(--fw-header-h, 64px) + 16px); }
+
+/* ------------------------------------------------------------------
+   Scheme Information / NAV & Performance page (/scheme-information).
+   Mobile-first; images scale with their container and keep their ratio.
+   ------------------------------------------------------------------ */
+.si-page img { max-width: 100%; height: auto; display: block; }
+.si-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin: 18px 0 28px;
+}
+.si-hero h1 { font-size: clamp(30px, 5.2vw, 52px); line-height: 1.05; margin: 6px 0 12px; }
+.si-hero .lede { max-width: 620px; }
+.si-hero-media {
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  box-shadow: 0 18px 40px rgba(15, 61, 46, 0.12);
+}
+.si-hero-media img, .si-nav-media img { width: 100%; height: 100%; object-fit: cover; }
+
+.si-tabs {
+  position: sticky;
+  top: calc(var(--fw-header-h, 64px) + 8px);
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  margin: 0 0 20px;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--fw-line);
+  border-radius: 999px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.si-tabs button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fw-forest);
+  font: 650 14px/1 var(--fw-sans);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.si-tabs button.is-on { background: var(--fw-forest); color: #fff; }
+.si-tabs button:not(.is-on):hover { background: var(--fw-cream); }
+.si-panel { animation: si-fade 0.28s ease-out; }
+@keyframes si-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .si-panel { animation: none; } }
+
+.si-docs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.si-doc {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--fw-line);
+  border-radius: 16px;
+  padding: 20px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.si-doc:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 61, 46, 0.08); }
+.si-doc.is-open { border-color: var(--fw-forest); box-shadow: 0 0 0 1px var(--fw-forest); }
+.si-doc-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 48px; height: 32px; padding: 0 10px;
+  border-radius: 10px; background: #e5f3ea; color: var(--fw-forest);
+  font: 700 13px/1 var(--fw-sans); letter-spacing: 0.06em;
+}
+.si-doc h3 { margin: 12px 0 6px; font-size: 18px; }
+.si-doc p { margin: 0; color: var(--fw-muted); line-height: 1.5; }
+.si-doc-toggle {
+  margin-top: 14px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--fw-line); border-radius: 999px; background: #fff;
+  color: var(--fw-forest); font: 650 13px/1 var(--fw-sans); cursor: pointer;
+}
+.si-doc.is-open .si-doc-toggle { background: var(--fw-forest); color: #fff; border-color: var(--fw-forest); }
+.si-doc-list { margin: 14px 0 0; padding-left: 20px; list-style: disc; line-height: 1.7; color: var(--fw-ink, #1f2a24); }
+.si-source { margin-top: 18px; }
+.si-source p { margin: 0 0 10px; color: var(--fw-muted); font-size: 14px; }
+
+.si-nav-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.si-nav-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.si-nav-card { display: flex; flex-direction: column; gap: 10px; }
+.si-nav-card h3 { margin: 0; font-size: 18px; }
+.si-nav-card p { margin: 0; color: var(--fw-muted); line-height: 1.5; }
+.si-nav-card .hf-btn { align-self: flex-start; margin-top: auto; }
+.si-nav-media { margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 11; }
+
+.si-page .si-subhead { margin: 40px 0 14px; font-size: clamp(22px, 2.6vw, 30px); }
+.si-explainer { background: #fffdf8; border: 1px solid #e4decb; border-radius: 16px; padding: 18px; }
+.si-explainer-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+.si-explainer-controls label { display: grid; gap: 8px; font-size: 14px; }
+.si-explainer-controls label span { display: flex; justify-content: space-between; gap: 8px; }
+.si-explainer-controls input[type="range"] { width: 100%; accent-color: var(--fw-forest); min-height: 28px; }
+.si-explainer-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+.si-explainer-card { background: #fff; border: 1px solid var(--fw-line); border-radius: 12px; padding: 14px; }
+.si-explainer-card p { margin: 6px 0 0; font-size: 14px; }
+.si-explainer-value { color: var(--fw-forest); font-size: 15px !important; }
+.si-faq { display: grid; gap: 0; }
+.si-faq .acc p { margin: 0 0 14px; color: var(--fw-muted); line-height: 1.55; }
+.si-risk { margin: 28px 0 14px; }
+
+@media (min-width: 768px) {
+  .si-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 32px; margin-bottom: 36px; }
+  .si-docs { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .si-nav-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .si-explainer-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .si-explainer { padding: 24px; }
+}
+@media (min-width: 1100px) {
+  .si-nav-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .si-hero-media { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 420px) {
+  .si-explainer-cards { grid-template-columns: minmax(0, 1fr); }
+  .si-tabs { width: 100%; }
+  .si-tabs button { flex: 1 1 0; padding: 0 10px; }
+}
+
+/* New Farcon Wealth logo (single stag + wordmark image, transparent PNG/WebP).
+   Older lockup rules target `.fw-lockup img:not(...)` with high specificity,
+   so the new logo's size is pinned here explicitly. */
+.fw-lockup .fw-lockup-media { display: inline-flex; line-height: 0; }
+.fw-lockup img.fw-lockup-logo { width: auto !important; height: 54px !important; max-width: none; object-fit: contain; }
+.fw-header.is-compact .fw-lockup img.fw-lockup-logo { height: 44px !important; }
+.fw-lockup.is-footer img.fw-lockup-logo { height: 72px !important; }
+@media (max-width: 767px) {
+  .fw-lockup img.fw-lockup-logo { height: 46px !important; }
+  .fw-header.is-compact .fw-lockup img.fw-lockup-logo { height: 40px !important; }
+  .fw-lockup.is-footer img.fw-lockup-logo { height: 64px !important; }
+}
+
+/* Phones: the hero already has the Goal SIP Estimator, so the homepage
+   planner shows only the goal tiles (each opens the full goal calculator
+   with its preset) plus a short call to action, instead of a second full
+   calculator. Tablet and desktop keep the full studio. */
+.hf-plan-mobile-cta { display: none; }
+@media (max-width: 639px) {
+  .hf-planner-section .hf-plan-studio { display: none; }
+  .hf-plan-mobile-cta {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid var(--fw-line);
+    border-radius: 14px;
+  }
+  .hf-plan-mobile-cta p { margin: 0; color: var(--fw-muted); font-size: 14px; line-height: 1.5; }
+  .hf-plan-mobile-cta .hf-btn { justify-content: center; }
+  /* Tiles open the calculator on phones, so there is no "selected" state. */
+  .hf-planner-section .hf-goal-tag-active { display: none; }
+  .hf-planner-section .hf-goal-card.is-active { border-color: var(--fw-line); box-shadow: 0 4px 16px rgba(15, 61, 46, 0.04); }
 }

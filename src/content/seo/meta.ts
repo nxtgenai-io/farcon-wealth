@@ -57,6 +57,10 @@ export const PAGE_META: Record<string, { title: string; description: string }> =
     title: 'Mutual Funds | Farcon Wealth',
     description: 'Explore mutual fund categories. Scheme figures are educational and not a recommendation.',
   },
+  '/scheme-information': {
+    title: 'Scheme Information & NAV | Farcon Wealth',
+    description: 'Where to read official scheme documents (SID, SAI, KIM) and check NAV and fund performance from AMFI and SEBI sources.',
+  },
   '/portfolio-review': {
     title: 'Portfolio Review | Farcon Wealth',
     description: 'Request a calm review of mutual fund holdings held in your own name.',
@@ -162,6 +166,7 @@ export function pageH1(rawPath: string): string {
     '/investor-quiz': 'Investor Fit Assessment',
     '/wealth-planner': 'See the monthly amount.',
     '/mutual-funds': 'Mutual fund categories and disclosures',
+    '/scheme-information': 'Scheme information, NAV and performance',
     '/portfolio-review': 'Tell us the goal before the scheme.',
     '/investor-login': 'Investor access and folio records.',
     '/education': 'Learn, plan, and grow.',
@@ -228,7 +233,7 @@ const ORG = {
   name: 'Farcon Wealth',
   legalName: 'Farcon Wealth Private Limited',
   url: `${SITE}/`,
-  logo: `${SITE}/brand/farcon-lockup-2x.png`,
+  logo: `${SITE}/brand/farcon-logo-512.png`,
   email: 'hello@farconwealth.com',
   telephone: FARCON_CONFIG.phoneNumbers,
   identifier: 'ARN 329006',

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Phone, Sparkles } from 'lucide-react';
 import { FARCON_CONFIG } from '@/content/site/config';
 
 export const FloatingContactActions: React.FC<{ onOpenAI?: () => void }> = ({ onOpenAI }) => {
@@ -40,6 +40,15 @@ export const FloatingContactActions: React.FC<{ onOpenAI?: () => void }> = ({ on
         <Sparkles size={16} aria-hidden="true" />
         <span>Ask Farcon AI</span>
       </button>
+      <a
+        className="fw-call"
+        href={`tel:${FARCON_CONFIG.phoneNumber.replace(/\s+/g, '')}`}
+        aria-label={`Call Farcon Wealth on ${FARCON_CONFIG.phoneNumber}`}
+        tabIndex={show ? 0 : -1}
+        aria-hidden={show ? undefined : true}
+      >
+        <Phone size={22} aria-hidden="true" />
+      </a>
       <a
         className={`fw-wa${show ? ' is-on' : ''}`}
         href={whatsappUrl}

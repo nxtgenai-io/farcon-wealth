@@ -247,6 +247,23 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
     document.getElementById('planner')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // On phones the homepage keeps only the hero estimator; tapping a goal tile
+  // opens the full goal calculator with that preset instead of the inline studio.
+  const selectGoal = (title: string) => {
+    const preset = PLAN_PRESETS[title];
+    if (preset && typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches) {
+      navigate(`/calculators/goal?target=${preset.target}&years=${preset.years}&rate=${preset.rate}&inflation=${preset.inflation}` as RoutePath);
+      return;
+    }
+    setPlanTab(title as (typeof PLAN_TABS)[number]);
+    if (preset) {
+      setTarget(preset.target);
+      setYears(preset.years);
+      setRate(preset.rate);
+      setInflation(preset.inflation);
+    }
+  };
+
   return (
     <div className="hf">
       <section className="hf-hero" data-section="hero" ref={heroRef}>
@@ -607,30 +624,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
                 <div
                   key={goal.title}
                   className={`hf-goal-card ${isActive ? 'is-active' : ''}`}
-                  onClick={() => {
-                    const preset = PLAN_PRESETS[goal.title];
-                    setPlanTab(goal.title as (typeof PLAN_TABS)[number]);
-                    if (preset) {
-                      setTarget(preset.target);
-                      setYears(preset.years);
-                      setRate(preset.rate);
-                      setInflation(preset.inflation);
-                    }
-                  }}
+                  onClick={() => selectGoal(goal.title)}
                   role="tab"
                   aria-selected={isActive}
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      const preset = PLAN_PRESETS[goal.title];
-                      setPlanTab(goal.title as (typeof PLAN_TABS)[number]);
-                      if (preset) {
-                        setTarget(preset.target);
-                        setYears(preset.years);
-                        setRate(preset.rate);
-                        setInflation(preset.inflation);
-                      }
+                      selectGoal(goal.title);
                     }
                   }}
                 >
@@ -672,6 +673,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
                 </div>
               );
             })}
+          </div>
+
+          <div className="hf-plan-mobile-cta">
+            <p>Tap a goal to open it in the goal calculator with that preset, or start from your own numbers.</p>
+            <button type="button" className="hf-btn hf-btn-green" onClick={() => navigate('/calculators/goal')}>
+              Open the goal calculator <ArrowRight size={16} />
+            </button>
           </div>
 
           {/* 3-Panel Studio Container */}
