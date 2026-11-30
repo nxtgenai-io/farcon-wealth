@@ -19,6 +19,16 @@ const ARTICLE_IMAGES = [
   '/images/home/why-mountains-800.webp',
 ];
 
+/** Pair an -800.webp photo with its larger renditions so tablets and
+ *  high-density screens don't upscale the 800px file. */
+function photoSrcSet(path: string): string | undefined {
+  const m = path.match(/^(.*)-800\.webp$/);
+  if (!m) return undefined;
+  const base = m[1];
+  if (base.endsWith('why-mountains')) return `${base}-800.webp 800w, ${base}-1440.webp 1440w, ${base}-2880.webp 2880w`;
+  return `${base}-800.webp 800w, ${base}-1600.webp 1600w`;
+}
+
 const ARTICLE_COVERS: Record<string, string> = {
   'the-mathematics-of-staying-calm': '/images/home/why-mountains-800.webp',
   'why-sip-beats-market-timing': '/images/home/article-funds-800.webp',
@@ -62,11 +72,26 @@ function VideoFacade({ id, title }: { id: string; title: string }) {
   return (
     <button type="button" className="yt-facade" aria-label={`Play ${title}`} onClick={() => setPlay(true)}>
       <img
-        src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+        src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
         alt=""
-        width={480}
-        height={360}
-        onError={(event) => { (event.currentTarget as HTMLImageElement).src = '/images/home/article-funds-800.webp'; }}
+        width={1280}
+        height={720}
+        loading="lazy"
+        decoding="async"
+        onLoad={(event) => {
+          // YouTube serves a 120x90 placeholder when a size doesn't exist for
+          // a video, so step down: maxres (1280) → sd (640) → hq (480).
+          const img = event.currentTarget;
+          if (img.naturalWidth > 200) return;
+          if (img.src.includes('maxresdefault')) img.src = `https://i.ytimg.com/vi/${id}/sddefault.jpg`;
+          else if (img.src.includes('sddefault')) img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+        }}
+        onError={(event) => {
+          const img = event.currentTarget;
+          if (img.src.includes('maxresdefault')) img.src = `https://i.ytimg.com/vi/${id}/sddefault.jpg`;
+          else if (img.src.includes('sddefault')) img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+          else img.src = '/images/home/article-funds-800.webp';
+        }}
       />
       <span aria-hidden="true">Play</span>
     </button>
@@ -279,7 +304,7 @@ export const ArticlePage: React.FC<PageProps & { slug: string }> = ({ navigate, 
         </div>
         <span className="hf-eye">{post.category} · {post.readTime} · {post.publishedDate}</span>
         <h1>{post.title}</h1>
-        <img className="article-cover" src={ARTICLE_COVERS[post.slug] || ARTICLE_IMAGES[0]} alt={post.title} width={(COVER_SIZE[post.slug] || ARTICLE_SIZE[0]).width} height={(COVER_SIZE[post.slug] || ARTICLE_SIZE[0]).height} loading="lazy" decoding="async" />
+        <img className="article-cover" src={ARTICLE_COVERS[post.slug] || ARTICLE_IMAGES[0]} srcSet={photoSrcSet(ARTICLE_COVERS[post.slug] || ARTICLE_IMAGES[0])} sizes="(min-width: 1100px) 960px, 100vw" alt={post.title} width={(COVER_SIZE[post.slug] || ARTICLE_SIZE[0]).width} height={(COVER_SIZE[post.slug] || ARTICLE_SIZE[0]).height} loading="lazy" decoding="async" />
         <p className="lede">{post.excerpt}</p>
         <div className="article-prose">
           {post.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
@@ -426,7 +451,7 @@ export const EducationPage: React.FC<PageProps & { focus?: 'education' | 'blogs'
             </div>
             {posts[0] && (
               <button type="button" className="pg-card feature-article" onClick={() => navigate(`/blogs/${posts[0].slug}` as RoutePath)}>
-                <img src={ARTICLE_IMAGES[0]} alt={posts[0].title} width={ARTICLE_SIZE[0].width} height={ARTICLE_SIZE[0].height} />
+                <img src={ARTICLE_IMAGES[0]} srcSet={photoSrcSet(ARTICLE_IMAGES[0])} sizes="(min-width: 1100px) 620px, 100vw" alt={posts[0].title} width={ARTICLE_SIZE[0].width} height={ARTICLE_SIZE[0].height} />
                 <div>
                   <span className="hf-eye">{posts[0].category} · {posts[0].readTime}</span>
                   <h2>{posts[0].title}</h2>
@@ -437,7 +462,7 @@ export const EducationPage: React.FC<PageProps & { focus?: 'education' | 'blogs'
             <div className="pg-grid articles-rest" style={{ marginTop: 16 }}>
               {posts.slice(1).map((post, index) => (
                 <button key={post.id} type="button" className="pg-card article-card" onClick={() => navigate(`/blogs/${post.slug}` as RoutePath)}>
-                  <img src={ARTICLE_IMAGES[(index + 1) % ARTICLE_IMAGES.length]} alt={post.title} width={ARTICLE_SIZE[(index + 1) % ARTICLE_SIZE.length].width} height={ARTICLE_SIZE[(index + 1) % ARTICLE_SIZE.length].height} />
+                  <img src={ARTICLE_IMAGES[(index + 1) % ARTICLE_IMAGES.length]} srcSet={photoSrcSet(ARTICLE_IMAGES[(index + 1) % ARTICLE_IMAGES.length])} sizes="(min-width: 1100px) 400px, (min-width: 768px) 50vw, 100vw" alt={post.title} width={ARTICLE_SIZE[(index + 1) % ARTICLE_SIZE.length].width} height={ARTICLE_SIZE[(index + 1) % ARTICLE_SIZE.length].height} />
                   <span className="hf-eye">{post.category} · {post.readTime}</span>
                   <h2>{post.title}</h2>
                   <p>{post.excerpt}</p>
