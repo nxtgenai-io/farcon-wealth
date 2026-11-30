@@ -932,30 +932,30 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
         <div className="hf-why-inner hf-split">
           <div>
             <span className="hf-eye">Why Farcon Wealth</span>
-            <h2>Suitability first. Discipline always.</h2>
+            <h2>A plan that starts with you.</h2>
             <p className="hf-why-lead">
-              As an AMFI-registered mutual fund distributor (ARN: 329006), we help you match schemes to your horizon, stay disciplined through market volatility, and build wealth without noise.
+              Your goals, time horizon, and comfort with risk should guide your investment decisions. As an AMFI-registered mutual fund distributor (ARN: 329006), Farcon Wealth helps you understand your options and the trade-offs—without promising returns.
             </p>
-            <button type="button" className="hf-btn hf-btn-white" onClick={() => navigate('/about')}>Know More About Us <ArrowRight size={16} /></button>
+            <button type="button" className="hf-btn hf-btn-white" onClick={() => navigate('/about')}>How We Work <ArrowRight size={16} /></button>
           </div>
           <div className="hf-cols">
             <article>
               <div className="hf-num">01</div>
               <div className="hf-icon-tile"><Target size={18} /></div>
-              <h3>Goal-First Framework</h3>
-              <p>Every rupee is aligned to a milestone — retirement, children’s education, or long-term financial independence.</p>
+              <h3>Plan around your goals</h3>
+              <p>Start with milestones such as children’s education, buying a home, or retirement, and the timeline that matters to you.</p>
             </article>
             <article>
               <div className="hf-num">02</div>
               <div className="hf-icon-tile"><LineChart size={18} /></div>
-              <h3>Curated Scheme Selection</h3>
-              <p>Structured qualitative and quantitative evaluation across AMCs to select suitable schemes for your risk appetite.</p>
+              <h3>Understand before you decide</h3>
+              <p>Review a scheme’s objective, risks, costs, and official documents before deciding whether it fits your needs.</p>
             </article>
             <article>
               <div className="hf-num">03</div>
               <div className="hf-icon-tile"><Shield size={18} /></div>
-              <h3>Folio in Investor’s Name</h3>
-              <p>All holdings remain registered in your own name with the mutual fund AMC. Farcon Wealth never holds custody of investor capital.</p>
+              <h3>Your investments, in your name</h3>
+              <p>Investments made through this distribution relationship are registered in your name with the relevant fund house. Farcon Wealth does not take custody of your investment money.</p>
             </article>
           </div>
         </div>
