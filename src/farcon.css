@@ -5255,3 +5255,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     top: 96px;
   }
 }
+
+/* Homepage "Calculators & Planners": six tools in one row left each card
+   ~120px wide at desktop widths, wrapping every description a word per
+   line. Use a 3×2 grid instead. */
+@media (min-width: 1280px) {
+  .is-home .hf-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .is-home .hf-tool h2 { font-size: 15px; }
+  .is-home .hf-tool p { font-size: 13.5px; line-height: 1.45; }
+}
