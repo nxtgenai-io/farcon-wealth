@@ -1077,12 +1077,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
 
       <section className="hf-cta" data-section="cta">
         <img
-          className="bg"
-          {...bleedSrc('cta-sunset')}
+          className="bg is-family"
+          src="/images/home/cta-family-800.webp"
+          srcSet="/images/home/cta-family-800.webp 800w, /images/home/cta-family-1440.webp 1440w, /images/home/cta-family-1935.webp 1935w"
           sizes="100vw"
-          alt="A hiker sitting on a rock above a forested mountain valley"
-          width={2880}
-          height={1620}
+          alt="Three generations of a family smiling together on a sofa at home"
+          width={1935}
+          height={813}
           loading="eager"
           fetchPriority="low"
           decoding="async"
