@@ -7,3 +7,6 @@ coverage/
 *.log
 .env*
 !.env.example
+# Output of scripts/verify-*.js and run-*-review.js
+screenshots-stage1/
+screenshots-stage1-review/

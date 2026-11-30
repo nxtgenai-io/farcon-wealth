@@ -4,7 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
-const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+// Set BROWSER_PATH to any Chromium-based browser (e.g. /usr/bin/chromium). Defaults to Edge on Windows.
+const EDGE_PATH = process.env.BROWSER_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const VIEWPORTS = [360, 390, 768, 1280, 1440];
 const DIST_DIR = path.resolve('dist');
 const SCREENSHOTS_DIR = path.resolve('screenshots-stage1');
