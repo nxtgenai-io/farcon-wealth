@@ -5214,3 +5214,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     font-size: clamp(24px, 2vw, 28px);
   }
 }
+
+/* Bottom family banner on tablet/desktop: at a fixed ~420px height a wide
+   screen showed only the top half of the photo (zoomed in, children cut
+   off). Let the banner follow the photo's own proportions (1935×813) so the
+   whole family fits, capped so very wide screens don't get a huge band.
+   Content still sets the minimum height when the text needs more room. */
+@media (min-width: 768px) {
+  .hf-cta:has(img.is-family),
+  .is-home .hf-cta:has(img.is-family) {
+    /* 42vw ≈ 100vw ÷ (1935/813): the photo's own height at full width. */
+    min-height: clamp(380px, 42vw, 640px);
+  }
+  .hf-cta img.bg.is-family,
+  .is-home .hf-cta img.bg.is-family { object-position: center 20%; }
+}
