@@ -935,9 +935,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
         <div className="hf-why-inner hf-split">
           <div>
             <span className="hf-eye">Why Farcon Wealth</span>
-            <h2>A plan that starts with you.</h2>
+            <h2>Your goals come first.</h2>
             <p className="hf-why-lead">
-              Your goals, time horizon, and comfort with risk should guide your investment decisions. As an AMFI-registered mutual fund distributor (ARN: 329006), Farcon Wealth helps you understand your options and the trade-offs—without promising returns.
+              We start with what the money is for and when you will need it. As an AMFI-registered mutual fund distributor (ARN: 329006), we explain your options and their trade-offs in plain language, without promising returns.
             </p>
             <button type="button" className="hf-btn hf-btn-white" onClick={() => navigate('/about')}>How We Work <ArrowRight size={16} /></button>
           </div>
@@ -945,20 +945,20 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
             <article>
               <div className="hf-num">01</div>
               <div className="hf-icon-tile"><Target size={18} /></div>
-              <h3>Plan around your goals</h3>
-              <p>Start with milestones such as children’s education, buying a home, or retirement, and the timeline that matters to you.</p>
+              <h3>Goals before funds</h3>
+              <p>Your child’s education, a home, retirement: we begin with the milestone and its timeline, then look at fund categories.</p>
             </article>
             <article>
               <div className="hf-num">02</div>
               <div className="hf-icon-tile"><LineChart size={18} /></div>
-              <h3>Understand before you decide</h3>
-              <p>Review a scheme’s objective, risks, costs, and official documents before deciding whether it fits your needs.</p>
+              <h3>Clear before you commit</h3>
+              <p>We go through a scheme’s objective, risks, costs and official documents with you, so the decision is yours and informed.</p>
             </article>
             <article>
               <div className="hf-num">03</div>
               <div className="hf-icon-tile"><Shield size={18} /></div>
-              <h3>Your investments, in your name</h3>
-              <p>Investments made through this distribution relationship are registered in your name with the relevant fund house. Farcon Wealth does not take custody of your investment money.</p>
+              <h3>Always in your name</h3>
+              <p>Your investments are registered in your name with the fund house. Farcon Wealth never holds your money.</p>
             </article>
           </div>
         </div>
