@@ -943,9 +943,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
         <div className="hf-why-inner hf-split">
           <div>
             <span className="hf-eye">Why Farcon Wealth</span>
-            <h2>Your goals come first.</h2>
+            <h2>Your money should have a job to do.</h2>
             <p className="hf-why-lead">
-              We start with what the money is for and when you will need it. As an AMFI-registered mutual fund distributor (ARN: 329006), we explain your options and their trade-offs in plain language, without promising returns.
+              Before we talk about any fund, we ask what the money is for and when you&apos;ll need it. We&apos;re an AMFI-registered mutual fund distributor (ARN: 329006) in Patna. We&apos;ll tell you what each option involves, including the risks and the costs, and we won&apos;t promise you returns.
             </p>
             <button type="button" className="hf-btn hf-btn-white" onClick={() => navigate('/about')}>How We Work <ArrowRight size={16} /></button>
           </div>
@@ -953,20 +953,20 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
             <article>
               <div className="hf-num">01</div>
               <div className="hf-icon-tile"><Target size={18} /></div>
-              <h3>Goals before funds</h3>
-              <p>Your child’s education, a home, retirement: we begin with the milestone and its timeline, then look at fund categories.</p>
+              <h3>Start with the goal</h3>
+              <p>Tell us what you&apos;re saving for, whether it&apos;s your daughter&apos;s college fees in 2034 or retiring at 58. The date and the amount decide what kind of fund makes sense.</p>
             </article>
             <article>
               <div className="hf-num">02</div>
               <div className="hf-icon-tile"><LineChart size={18} /></div>
-              <h3>Clear before you commit</h3>
-              <p>We go through a scheme’s objective, risks, costs and official documents with you, so the decision is yours and informed.</p>
+              <h3>Read it with us</h3>
+              <p>Every scheme comes with documents that spell out its risks and charges. We&apos;ll go through them with you, and you decide only when you&apos;re comfortable.</p>
             </article>
             <article>
               <div className="hf-num">03</div>
               <div className="hf-icon-tile"><Shield size={18} /></div>
-              <h3>Always in your name</h3>
-              <p>Your investments are registered in your name with the fund house. Farcon Wealth never holds your money.</p>
+              <h3>Your name on every folio</h3>
+              <p>Your units are held in your own name with the fund house. We never collect or hold your money.</p>
             </article>
           </div>
         </div>

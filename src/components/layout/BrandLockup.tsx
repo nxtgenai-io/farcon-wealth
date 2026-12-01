@@ -22,39 +22,36 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({
       onClick={onClick}
       aria-label="Farcon Wealth"
     >
-      {isFooter ? (
-        <>
-          <picture className="fw-lockup-media">
-            <source type="image/webp" srcSet="/brand/farcon-logo-64.webp 1x, /brand/farcon-logo-128.webp 2x" />
-            <img
-              className="fw-lockup-logo"
-              src="/brand/farcon-logo-64.png"
-              srcSet="/brand/farcon-logo-64.png 1x, /brand/farcon-logo-128.png 2x"
-              alt="Farcon Wealth"
-              width={135}
-              height={64}
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-          <small style={{ color: sub }}>
-            AMFI REGISTERED MUTUAL FUND DISTRIBUTOR | ARN: {FARCON_CONFIG.arn}
-          </small>
-        </>
-      ) : (
+      <span className="fw-brand">
         <picture className="fw-lockup-media">
-          <source type="image/webp" srcSet="/brand/farcon-logo-48.webp 1x, /brand/farcon-logo-96.webp 2x, /brand/farcon-logo-144.webp 3x" />
+          {isFooter ? (
+            <source type="image/webp" srcSet="/brand/farcon-stagmark-64.webp 1x, /brand/farcon-stagmark-128.webp 2x" />
+          ) : (
+            <source type="image/webp" srcSet="/brand/farcon-stagmark-48.webp 1x, /brand/farcon-stagmark-96.webp 2x, /brand/farcon-stagmark-144.webp 3x" />
+          )}
           <img
-            className="fw-lockup-logo"
-            src="/brand/farcon-logo-48.png"
-            srcSet="/brand/farcon-logo-48.png 1x, /brand/farcon-logo-96.png 2x, /brand/farcon-logo-144.png 3x"
-            alt="Farcon Wealth"
-            width={101}
-            height={48}
-            loading="eager"
-            decoding="sync"
+            className="fw-lockup-stagmark"
+            src={isFooter ? '/brand/farcon-stagmark-64.png' : '/brand/farcon-stagmark-48.png'}
+            srcSet={isFooter
+              ? '/brand/farcon-stagmark-64.png 1x, /brand/farcon-stagmark-128.png 2x'
+              : '/brand/farcon-stagmark-48.png 1x, /brand/farcon-stagmark-96.png 2x, /brand/farcon-stagmark-144.png 3x'}
+            alt=""
+            width={isFooter ? 71 : 53}
+            height={isFooter ? 64 : 48}
+            loading={isFooter ? 'lazy' : 'eager'}
+            decoding={isFooter ? 'async' : 'sync'}
           />
         </picture>
+        <span className="fw-wordmark" aria-hidden="true">
+          <span className="fw-wordmark-name">FARCON</span>
+          <span className="fw-wordmark-rule" />
+          <span className="fw-wordmark-sub">WEALTH</span>
+        </span>
+      </span>
+      {isFooter && (
+        <small style={{ color: sub }}>
+          AMFI REGISTERED MUTUAL FUND DISTRIBUTOR | ARN: {FARCON_CONFIG.arn}
+        </small>
       )}
     </button>
   );
