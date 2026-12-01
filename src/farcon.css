@@ -5433,17 +5433,36 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .si-tabs button { flex: 1 1 0; padding: 0 10px; }
 }
 
-/* New Farcon Wealth logo (single stag + wordmark image, transparent PNG/WebP).
-   Older lockup rules target `.fw-lockup img:not(...)` with high specificity,
-   so the new logo's size is pinned here explicitly. */
+/* Farcon Wealth logo (Concept A): the stag mark beside a text wordmark —
+   FARCON in forest green over a leaf-green rule and wide-tracked WEALTH.
+   Text keeps the name crisp at any size. Older lockup rules target
+   `.fw-lockup img:not(...)` with high specificity, so the stag's height is
+   pinned explicitly. */
+.fw-lockup .fw-brand { display: inline-flex; align-items: center; gap: 8px; }
 .fw-lockup .fw-lockup-media { display: inline-flex; line-height: 0; }
-.fw-lockup img.fw-lockup-logo { width: auto !important; height: 54px !important; max-width: none; object-fit: contain; }
-.fw-header.is-compact .fw-lockup img.fw-lockup-logo { height: 44px !important; }
-.fw-lockup.is-footer img.fw-lockup-logo { height: 72px !important; }
+.fw-lockup img.fw-lockup-stagmark { width: auto !important; height: 46px !important; max-width: none; object-fit: contain; }
+.fw-wordmark { display: inline-flex; flex-direction: column; align-items: stretch; gap: 3px; }
+.fw-wordmark-name { font: 700 21px/0.95 "Poppins", system-ui, sans-serif; letter-spacing: 0.06em; color: var(--fw-forest); }
+.fw-wordmark-rule { display: block; height: 2px; border-radius: 2px; background: #7A9B2F; }
+.fw-wordmark-sub { font: 600 9px/1 "Poppins", system-ui, sans-serif; letter-spacing: 0.42em; color: #6F8F2A; }
+.fw-header.is-compact .fw-lockup img.fw-lockup-stagmark { height: 40px !important; }
+.fw-header.is-compact .fw-wordmark-name { font-size: 19px; }
+.fw-header.is-compact .fw-wordmark-sub { font-size: 8px; }
+.fw-lockup.is-footer .fw-brand { gap: 12px; }
+.fw-lockup.is-footer img.fw-lockup-stagmark { height: 64px !important; }
+.fw-lockup.is-footer .fw-wordmark { gap: 5px; }
+.fw-lockup.is-footer .fw-wordmark-name { font-size: 30px; }
+.fw-lockup.is-footer .fw-wordmark-rule { height: 3px; }
+.fw-lockup.is-footer .fw-wordmark-sub { font-size: 12px; }
 @media (max-width: 767px) {
-  .fw-lockup img.fw-lockup-logo { height: 46px !important; }
-  .fw-header.is-compact .fw-lockup img.fw-lockup-logo { height: 40px !important; }
-  .fw-lockup.is-footer img.fw-lockup-logo { height: 64px !important; }
+  .fw-lockup img.fw-lockup-stagmark { height: 40px !important; }
+  .fw-wordmark-name { font-size: 18px; }
+  .fw-wordmark-sub { font-size: 8px; }
+  .fw-header.is-compact .fw-lockup img.fw-lockup-stagmark { height: 36px !important; }
+  .fw-header.is-compact .fw-wordmark-name { font-size: 17px; }
+  .fw-lockup.is-footer img.fw-lockup-stagmark { height: 56px !important; }
+  .fw-lockup.is-footer .fw-wordmark-name { font-size: 26px; }
+  .fw-lockup.is-footer .fw-wordmark-sub { font-size: 11px; }
 }
 
 /* Phones: the hero already has the Goal SIP Estimator, so the homepage

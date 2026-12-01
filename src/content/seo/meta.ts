@@ -233,7 +233,7 @@ const ORG = {
   name: 'Farcon Wealth',
   legalName: 'Farcon Wealth Private Limited',
   url: `${SITE}/`,
-  logo: `${SITE}/brand/farcon-logo-512.png`,
+  logo: `${SITE}/brand/farcon-lockup.png`,
   email: 'hello@farconwealth.com',
   telephone: FARCON_CONFIG.phoneNumbers,
   identifier: 'ARN 329006',
