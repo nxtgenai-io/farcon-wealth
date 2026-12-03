@@ -4194,7 +4194,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .hf-hero-copy,
   .is-home .hf-hero-copy {
     position: relative;
-    max-width: 460px;
+    max-width: 580px;
     padding: 0;
     background: none;
   }
@@ -4228,8 +4228,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .hf-hero h1,
   .is-home .hf-hero h1 {
     width: auto;
-    max-width: 440px;
-    font-size: 54px;
+    max-width: none;
+    font-size: 44px;
     font-weight: 800;
     line-height: 1.02;
     letter-spacing: -0.04em;
