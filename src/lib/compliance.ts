@@ -52,4 +52,20 @@ export const COMPLIANCE_REGISTRY = {
     trajectoryNote:
       'Trajectory indicates structural goal-planning direction, not investment performance or guaranteed capital appreciation.',
   },
+
+  insurance: {
+    /** IRDAI advertisement standard line. */
+    solicitation: 'Insurance is the subject matter of solicitation.',
+    /** Built from FARCON_CONFIG.insurance. Empty until the licence route is confirmed. */
+    intermediary:
+      FARCON_CONFIG.insurance.licensedEntity && FARCON_CONFIG.insurance.registration
+        ? `Insurance products are offered through ${FARCON_CONFIG.insurance.licensedEntity} (${FARCON_CONFIG.insurance.registration}).`
+        : '',
+    /** Shown only in the local dev preview while the licence fields are blank. */
+    pendingPreview: 'Preview only: IRDAI licence details are not set yet. These pages are hidden from the live site.',
+    policyTerms:
+      'Policies are issued by the insurer. Please read the policy wording, benefits, exclusions and terms carefully before buying.',
+    separateFromMutualFunds:
+      `Insurance is separate from Farcon Wealth’s mutual fund distribution under AMFI ARN ${FARCON_CONFIG.arn}.`,
+  },
 } as const;

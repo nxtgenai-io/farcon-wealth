@@ -1,5 +1,6 @@
 import { FARCON_SERVICES } from '../src/content/services/servicesData';
 import { SERVICE_GROUPS } from '../src/content/services/serviceGroups';
+import { INSURANCE_LICENCE_CONFIRMED, INSURANCE_SERVICES } from '../src/content/services/insuranceData';
 import { isIndianMobile } from '../src/lib/phone';
 import { sanitiseLead } from '../src/lib/api/sheetLead';
 
@@ -22,6 +23,17 @@ const allSlugs = new Set(FARCON_SERVICES.map((s) => s.slug));
   assert(allSlugs.has(slug), `Service slug ${slug} must exist in FARCON_SERVICES`);
 });
 console.log('✓ All 10 service cards and routes verified in source');
+
+// Insurance pages stay out of builds until the IRDAI licence details are set.
+assert(INSURANCE_SERVICES.length === 4, 'Must define 4 insurance services');
+assert(new Set(INSURANCE_SERVICES.map((s) => s.slug)).size === 4, 'Insurance slugs must be unique');
+INSURANCE_SERVICES.forEach((s) => assert(!allSlugs.has(s.slug) || INSURANCE_LICENCE_CONFIRMED, `${s.slug} must stay hidden without licence details`));
+if (!INSURANCE_LICENCE_CONFIRMED) {
+  assert(!SERVICE_GROUPS.some((g) => g.id === 'insurance'), 'Insurance group must stay hidden without licence details');
+  const seoPaths = seoEntries().map((e) => e.path);
+  INSURANCE_SERVICES.forEach((s) => assert(!seoPaths.includes(`/services/${s.slug}`), `${s.slug} must not be in the sitemap`));
+}
+console.log('✓ Insurance services gated on licence details');
 
 // 2. Phone Validation Tests
 assert(isIndianMobile('9876543210') === true, 'Standard 10-digit mobile starting with 9 must pass');

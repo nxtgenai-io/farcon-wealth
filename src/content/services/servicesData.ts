@@ -1,6 +1,7 @@
 import { ServiceDetail } from '@/types';
+import { INSURANCE_SERVICES, INSURANCE_VISIBLE } from '@/content/services/insuranceData';
 
-export const FARCON_SERVICES: ServiceDetail[] = [
+const MUTUAL_FUND_SERVICES: ServiceDetail[] = [
   {
     id: 'sip-planning',
     slug: 'sip-planning',
@@ -365,6 +366,12 @@ export const FARCON_SERVICES: ServiceDetail[] = [
   servicePage('goal-based-planning', 'Goal-Based Planning', 'goal', 'wealth-creation', 'The date and the amount come first.', 'Planning starts with what the money is for, when it is needed, and what is already saved. A SIP or a lump sum is only the way the gap is funded.'),
   servicePage('wealth-creation', 'Wealth Creation', 'sip', 'wealth-creation', 'A long horizon, kept simple.', 'Wealth creation here means a long-term mutual fund plan in your name, reviewed when life changes, not when the index moves for a week.'),
   servicePage('investment-solutions', 'Investment Solutions', 'goal', 'wealth-creation', 'A fit across the goals you already have.', 'When more than one goal is in play, Farcon Wealth maps each one to a horizon and a category mix. It is distribution and planning support, not a managed portfolio service.'),
+];
+
+/** Insurance pages join the list only while INSURANCE_VISIBLE (see insuranceData.ts). */
+export const FARCON_SERVICES: ServiceDetail[] = [
+  ...MUTUAL_FUND_SERVICES,
+  ...(INSURANCE_VISIBLE ? INSURANCE_SERVICES : []),
 ];
 
 function servicePage(

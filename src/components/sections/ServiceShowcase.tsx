@@ -2,12 +2,16 @@ import React from 'react';
 import {
   ArrowDownToLine,
   ArrowRight,
+  Building2,
   CalendarClock,
   ClipboardCheck,
   GraduationCap,
+  HeartPulse,
+  HeartHandshake,
   Landmark,
   Layers,
   Receipt,
+  ShieldCheck,
   Sprout,
   Target,
   TreePalm,
@@ -31,6 +35,10 @@ const ICONS: Record<string, LucideIcon> = {
   swp: ArrowDownToLine,
   'investment-solutions': Layers,
   'portfolio-review': ClipboardCheck,
+  'life-insurance': HeartHandshake,
+  'health-insurance': HeartPulse,
+  'general-insurance': ShieldCheck,
+  'corporate-insurance': Building2,
 };
 
 const STROKE = 1.75;
@@ -52,24 +60,30 @@ export const ServiceShowcase: React.FC<ServiceShowcaseProps> = ({
   const go = (slug: string) => navigate(`/services/${slug}` as RoutePath);
 
   if (variant === 'menu') {
+    // Three columns: Review and Insurance share the last one so the panel keeps its width.
+    const columns = [...SERVICE_GROUPS.slice(0, 2).map((group) => [group]), SERVICE_GROUPS.slice(2)];
     return (
       <div className="svc-menu">
-        {SERVICE_GROUPS.map((group) => (
-          <div key={group.id} className="svc-menu-col">
-            <p className="svc-kicker">{group.label}</p>
-            {group.slugs.map((slug) => {
-              const service = bySlug.get(slug);
-              const Icon = ICONS[slug] ?? Target;
-              if (!service) return null;
-              return (
-                <button key={slug} type="button" onClick={() => go(slug)}>
-                  <span className="svc-ico" aria-hidden="true">
-                    <Icon size={16} strokeWidth={STROKE} />
-                  </span>
-                  <span>{service.title}</span>
-                </button>
-              );
-            })}
+        {columns.map((groups) => (
+          <div key={groups.map((group) => group.id).join('-')} className="svc-menu-col">
+            {groups.map((group) => (
+              <div key={group.id} className="svc-menu-group">
+                <p className="svc-kicker">{group.label}</p>
+                {group.slugs.map((slug) => {
+                  const service = bySlug.get(slug);
+                  const Icon = ICONS[slug] ?? Target;
+                  if (!service) return null;
+                  return (
+                    <button key={slug} type="button" onClick={() => go(slug)}>
+                      <span className="svc-ico" aria-hidden="true">
+                        <Icon size={16} strokeWidth={STROKE} />
+                      </span>
+                      <span>{service.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         ))}
       </div>
@@ -77,7 +91,7 @@ export const ServiceShowcase: React.FC<ServiceShowcaseProps> = ({
   }
 
   const Title = heading;
-  const displayGroups = SERVICE_GROUPS.filter((group) => group.id === 'planning' || group.id === 'investing');
+  const displayGroups = SERVICE_GROUPS.filter((group) => group.id === 'planning' || group.id === 'investing' || group.id === 'insurance');
 
   return (
     <div className={`svc-show${variant === 'cards' ? ' is-cards' : ''}`}>
@@ -99,7 +113,7 @@ export const ServiceShowcase: React.FC<ServiceShowcaseProps> = ({
       {displayGroups.map((group) => (
         <div key={group.id} className="svc-group">
           <p className="svc-kicker">{group.label}</p>
-          <div className={`svc-grid${group.slugs.length === 5 ? ' is-five' : ''}`}>
+          <div className={`svc-grid${group.slugs.length === 5 ? ' is-five' : ''}${group.slugs.length === 4 ? ' is-four' : ''}`}>
             {group.slugs.map((slug) => {
               const service = bySlug.get(slug);
               const Icon = ICONS[slug] ?? Target;
