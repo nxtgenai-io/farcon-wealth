@@ -1,3 +1,5 @@
+import { INSURANCE_GROUP, INSURANCE_LINES, INSURANCE_VISIBLE } from '@/content/services/insuranceData';
+
 /** Category order for the services showcase, menu, and about list. */
 export const SERVICE_GROUPS: { id: string; label: string; slugs: string[] }[] = [
   {
@@ -15,6 +17,7 @@ export const SERVICE_GROUPS: { id: string; label: string; slugs: string[] }[] = 
     label: 'Review',
     slugs: ['portfolio-review'],
   },
+  ...(INSURANCE_VISIBLE ? [INSURANCE_GROUP] : []),
 ];
 
 /** One-line card copy. Kept short so a five-across row stays a single line. */
@@ -30,6 +33,7 @@ export const SERVICE_LINES: Record<string, string> = {
   swp: 'A predictable monthly cash flow.',
   'investment-solutions': 'A fit across the goals you already have.',
   'portfolio-review': 'Less duplication, lower drag, more clarity.',
+  ...INSURANCE_LINES,
 };
 
 /** Text wordmarks only. Official AMC logos are not reproduced. */

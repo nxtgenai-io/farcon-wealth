@@ -1,10 +1,11 @@
 import React from 'react';
 import { FARCON_SERVICES } from '@/content/services/servicesData';
 import { BLOG_POSTS } from '@/content/blogs/blogData';
-import { RoutePath } from '@/types';
+import { RoutePath, ServiceDetail } from '@/types';
 import { FARCON_CONFIG } from '@/content/site/config';
 import { NotFound } from '@/components/pages/NotFound';
 import { ServiceShowcase } from '@/components/sections/ServiceShowcase';
+import { COMPLIANCE_REGISTRY } from '@/lib/compliance';
 
 interface ServicesViewProps {
   activeSlug?: string;
@@ -51,6 +52,17 @@ const IMAGES: Record<string, { src: string; srcSet: string; alt: string; width: 
   'goal-based-planning': card('/images/home/svc-planning', 'A notebook, calendar and cup of tea on a wooden desk', 450),
   'wealth-creation': card('/images/home/svc-wealth', 'A plant growing from a jar of coins', 450),
   'investment-solutions': card('/images/home/svc-solutions', 'Three potted plants in a row on a wooden ledge', 450),
+  // Placeholder photos from the existing set until insurance-specific images are chosen.
+  'life-insurance': {
+    src: '/images/home/cta-family-800.webp',
+    srcSet: '/images/home/cta-family-800.webp 800w, /images/home/cta-family-1440.webp 1440w',
+    alt: 'Three generations of a family together at home',
+    width: 800,
+    height: 336,
+  },
+  'health-insurance': card('/images/home/svc-distribution', 'An Indian couple reviewing a folder with an advisor', 450),
+  'general-insurance': card('/images/home/svc-solutions', 'Three potted plants in a row on a wooden ledge', 450),
+  'corporate-insurance': card('/images/home/svc-planning', 'A notebook, calendar and cup of tea on a wooden desk', 450),
 };
 
 function card(base: string, alt: string, height: number) {
@@ -68,6 +80,9 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ activeSlug, navigate
     const service = FARCON_SERVICES.find((item) => item.slug === activeSlug);
     if (!service) return <NotFound navigate={navigate} />;
     const article = BLOG_POSTS.find((post) => post.slug === RELATED[service.slug]);
+    if (service.kind === 'insurance') {
+      return <InsuranceDetail service={service} navigate={navigate} onOpenConsultation={onOpenConsultation} />;
+    }
     return (
       <div className="pg">
         <div className="pg-wrap">
@@ -103,7 +118,7 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ activeSlug, navigate
                 <button type="button" className="hf-btn hf-btn-outline" onClick={() => navigate('/contact')}>Contact</button>
               </div>
             </div>
-            <img {...IMAGES[service.slug]} loading="lazy" decoding="async" sizes="(min-width: 900px) 560px, 100vw" />
+            {IMAGES[service.slug] && <img {...IMAGES[service.slug]} loading="lazy" decoding="async" sizes="(min-width: 900px) 560px, 100vw" />}
           </div>
           <div className="pg-grid cards">
             <article className="pg-card">
@@ -177,6 +192,74 @@ export const ServicesView: React.FC<ServicesViewProps> = ({ activeSlug, navigate
             <p>{faq.answer}</p>
           </details>
         ))}
+      </div>
+    </div>
+  );
+};
+
+const InsuranceDetail: React.FC<{
+  service: ServiceDetail;
+  navigate: (path: RoutePath) => void;
+  onOpenConsultation: (serviceName?: string) => void;
+}> = ({ service, navigate, onOpenConsultation }) => {
+  const notice = COMPLIANCE_REGISTRY.insurance;
+  const image = IMAGES[service.slug];
+  return (
+    <div className="pg">
+      <div className="pg-wrap">
+        <div className="breadcrumbs">
+          <button type="button" onClick={() => navigate('/services')}>Services</button>
+          <span aria-hidden="true">/</span>
+          <span>Insurance</span>
+          <span aria-hidden="true">/</span>
+          <span>{service.title}</span>
+        </div>
+        {!notice.intermediary && <p className="hf-note insurance-preview-note">{notice.pendingPreview}</p>}
+        <div className="page-hero split-hero">
+          <div>
+            <span className="hf-eye">Farcon Wealth · Insurance</span>
+            <h1>{service.title}</h1>
+            <p className="lede">{service.tagline}</p>
+            <p>{service.summary}</p>
+            <div className="hf-cta-row" style={{ marginTop: 16 }}>
+              <button type="button" className="hf-btn hf-btn-green" onClick={() => onOpenConsultation(service.title)}>Talk to us about cover</button>
+              <button type="button" className="hf-btn hf-btn-outline" onClick={() => navigate('/contact')}>Contact</button>
+            </div>
+          </div>
+          {image && <img {...image} loading="lazy" decoding="async" sizes="(min-width: 900px) 560px, 100vw" />}
+        </div>
+        <div className="pg-grid cards">
+          <article className="pg-card">
+            <h2>Types of cover</h2>
+            <ul className="tick">{service.whatItIs.map((item) => <li key={item}><i>✓</i><span>{item}</span></li>)}</ul>
+          </article>
+          <article className="pg-card">
+            <h2>Who it is for</h2>
+            <ul className="tick">{service.whoItIsFor.map((item) => <li key={item}><i>✓</i><span>{item}</span></li>)}</ul>
+          </article>
+        </div>
+        <h2 style={{ marginTop: 36 }}>How Farcon Wealth Approaches It</h2>
+        <div className="steps four">
+          {service.howFarconApproaches.map((step) => (
+            <article key={step.step} className="pg-card">
+              <span className="step-num">{step.step}</span>
+              <h2>{step.title}</h2>
+              <p>{step.description}</p>
+            </article>
+          ))}
+        </div>
+        <div style={{ marginTop: 28 }}>
+          <h2>Common questions</h2>
+          {service.faqs.map((faq) => (
+            <details key={faq.question} className="acc">
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+        <p className="hf-note" style={{ marginTop: 20 }}>
+          {notice.solicitation} {notice.intermediary} {notice.policyTerms} {notice.separateFromMutualFunds}
+        </p>
       </div>
     </div>
   );

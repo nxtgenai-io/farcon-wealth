@@ -52,6 +52,8 @@ export interface ServiceDetail {
   primaryGoalSlug: string;
   calculatorType: 'sip' | 'lumpsum' | 'goal' | 'retirement';
   faqs: { question: string; answer: string }[];
+  /** Insurance pages drop the mutual fund CTAs, calculator and ARN line. */
+  kind?: 'insurance';
 }
 
 export interface GoalDetail {

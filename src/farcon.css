@@ -3328,6 +3328,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .svc-menu-col { min-width: 0; }
 .svc-menu .svc-kicker { margin-bottom: 6px; }
+.svc-menu-group + .svc-menu-group { margin-top: 12px; }
 .fw-nav .svc-menu button,
 .fw-drawer .svc-menu button {
   display: flex;
@@ -3369,6 +3370,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (min-width: 1000px) {
   .svc-head { grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr); gap: 32px; }
   .fw-nav-panel.svc-menu-panel .svc-menu { grid-template-columns: 1.1fr 1.15fr 0.9fr; gap: 8px 16px; }
+}
+@media (min-width: 1100px) {
+  .svc-grid.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+}
+.insurance-preview-note {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--fw-gold);
+  border-radius: 10px;
+  background: #fbf3df;
 }
 
 @media (min-width: 1100px) {

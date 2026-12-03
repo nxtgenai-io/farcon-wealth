@@ -25,6 +25,14 @@ export const FARCON_CONFIG = {
   founderVideoUrl: '',
   /** Leave empty until the real profiles exist. The footer hides each icon while its URL is blank. */
   social: { linkedin: '', youtube: '', instagram: '' },
+  /**
+   * Insurance services. Leave both fields empty until the licence route is confirmed.
+   * While either is blank, the insurance pages show only in local dev (`npm run dev`)
+   * and stay out of production builds, the menu and the sitemap.
+   * licensedEntity: who holds the IRDAI licence, e.g. the broker or Farcon itself.
+   * registration: the IRDAI registration type and number, e.g. "IRDAI Direct Broker, Licence No. ...".
+   */
+  insurance: { licensedEntity: '', registration: '' },
   /** Leave empty to hide the Turnstile widget. The worker checks TURNSTILE_SECRET only when that secret is set. */
   turnstileSiteKey: '',
   /** Sample index levels are not a live feed. Do not stamp them with today's date. */
