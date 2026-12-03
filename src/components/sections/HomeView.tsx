@@ -295,7 +295,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ navigate, onOpenConsultation
                 <path d="M18 30 l10 -2 M18 30 l3 8" fill="none" stroke="#2c3a34" strokeWidth="1.2" strokeLinecap="round" />
               </svg>
             </p>
-            <h1>Your family’s future <br /><em>deserves a thoughtful plan.</em></h1>
+            <h1>Your family’s future <br /><em>deserves a wealth plan.</em></h1>
             <p className="hf-lede">Goal-based mutual fund guidance for your family—from education to retirement.</p>
             <div className="hf-cta-row">
               <button
