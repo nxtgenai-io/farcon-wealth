@@ -40,13 +40,13 @@ export const FarconLogo: React.FC<FarconLogoProps> = ({
     return (
       <div className={`inline-flex items-center select-none ${heightClasses} ${className}`}>
         <picture>
-          <source type="image/webp" srcSet="/brand/farcon-lockup-1x.webp 1x, /brand/farcon-lockup-2x.webp 2x" />
+          <source type="image/webp" srcSet="/brand/farcon-lockup-1x.webp 1x, /brand/farcon-lockup-2x.webp 2x, /brand/farcon-lockup-3x.webp 3x" />
           <img
             src="/brand/farcon-lockup-1x.png"
-            srcSet="/brand/farcon-lockup-1x.png 1x, /brand/farcon-lockup-2x.png 2x"
+            srcSet="/brand/farcon-lockup-1x.png 1x, /brand/farcon-lockup-2x.png 2x, /brand/farcon-lockup-3x.png 3x"
             alt="Farcon Wealth"
             className="h-full w-auto object-contain block select-none pointer-events-none"
-            width={163}
+            width={138}
             height={64}
           />
         </picture>
