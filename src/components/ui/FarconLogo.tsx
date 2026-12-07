@@ -46,7 +46,7 @@ export const FarconLogo: React.FC<FarconLogoProps> = ({
             srcSet="/brand/farcon-lockup-1x.png 1x, /brand/farcon-lockup-2x.png 2x, /brand/farcon-lockup-3x.png 3x"
             alt="Farcon Wealth"
             className="h-full w-auto object-contain block select-none pointer-events-none"
-            width={138}
+            width={185}
             height={64}
           />
         </picture>
